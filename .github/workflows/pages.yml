@@ -33,7 +33,7 @@ jobs:
           set -euo pipefail
           mkdir -p public
           BASE="https://garmin-report-1546151814.cos.ap-beijing.myqcloud.com"
-          for f in index.html today.html today-mobile.html today-desktop.html sleep.html sleep-mobile.html sleep-desktop.html overall.html overall-mobile.html overall-desktop.html activities.html activities-data.js; do
+          for f in index.html sport.html today.html today-mobile.html today-desktop.html sleep.html sleep-mobile.html sleep-desktop.html overall.html overall-mobile.html overall-desktop.html activities.html activities-data.js; do
             curl -fsSL --retry 3 --retry-delay 2 "$BASE/$f" -o "public/$f"
           done
           touch public/.nojekyll
