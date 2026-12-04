@@ -1,0 +1,76 @@
+name: Build and deploy health report
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Every 3 hours at :05 UTC. 00:05 UTC = 08:05 Asia/Shanghai.
+    - cron: "5 */3 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "engine/**"
+      - "assets/**"
+      - "package.json"
+      - ".github/workflows/build.yml"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Fetch Garmin data
+        env:
+          GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY }}
+          TZ: Asia/Shanghai
+        run: |
+          set -euo pipefail
+          node scripts/fetch.cjs --home ./garmin-data --key "$GARMIN_API_KEY" --days 60 --activity-days 365
+
+      - name: Build report
+        env:
+          TZ: Asia/Shanghai
+        run: |
+          set -euo pipefail
+          node scripts/build_report.cjs --home ./garmin-data --no-tiles
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: garmin-data/report
+
+      - name: Wait for artifact indexing
+        run: sleep 15
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Keep schedule active
+        if: always()
+        run: |
+          date -u +"%F" > .last-run
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .last-run
+          git commit -m "chore: keep daily schedule active" || exit 0
+          git push

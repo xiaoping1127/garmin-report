@@ -1,0 +1,7 @@
+{
+  "name": "garmin-daily-report",
+  "version": "1.0.0",
+  "description": "佳明训练数据每日抓取与报告生成（腾讯云函数定时任务）",
+  "main": "index.js",
+  "private": true
+}
