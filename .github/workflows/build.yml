@@ -56,13 +56,16 @@ jobs:
 
       - name: Bundle tenant reports into artifact
         run: |
+          # 扁平化租户文件：所有 <tenant>-* 根级文件直接进 artifact
+          count=$(ls t*-index.html 2>/dev/null | wc -l || echo 0)
+          echo "flattened tenant pages found: $count"
+          # 兼容旧的子目录（如果还在）
           if [ -d tenants ]; then
             mkdir -p garmin-data/report/tenants
             cp -r tenants/* garmin-data/report/tenants/
-            cp -r tenants/t2187fe/index.html garmin-data/report/tenant-test.html 2>/dev/null || true
-            cp activate.html garmin-data/report/activate.html 2>/dev/null || true
-            echo "bundled tenant dirs: $(ls tenants | wc -l)"
           fi
+          # activate.html 是静态开通页
+          if [ -f activate.html ]; then cp activate.html garmin-data/report/activate.html; fi
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
