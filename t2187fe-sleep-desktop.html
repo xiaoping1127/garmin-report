@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>睡眠数据分析 · 2026-12-08</title>
+<style>
+:root{
+  --blue:#0A84FF;--green:#30D158;--orange:#FF9F0A;--red:#FF453A;--purple:#BF5AF2;--teal:#64D2FF;
+  --label:#F5F5F7;--label2:#C3C3CC;--label3:#9090A0;
+  --glass:rgba(255,255,255,.065);--stroke:rgba(255,255,255,.115);--hair:rgba(255,255,255,.10);
+  --shadow:0 1px 1px rgba(0,0,0,.18),0 18px 50px -18px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  color:var(--label);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.7;letter-spacing:-.01em;background:#08090d;min-height:100vh;
+  position:relative;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+body::before{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(46% 38% at 14% 6%,rgba(191,90,242,.30),transparent 62%),
+    radial-gradient(40% 34% at 88% 12%,rgba(10,132,255,.18),transparent 64%),
+    radial-gradient(44% 40% at 82% 78%,rgba(100,210,255,.16),transparent 62%),
+    radial-gradient(40% 36% at 6% 76%,rgba(191,90,242,.14),transparent 62%),
+    #08090d;}
+.wrap{position:relative;z-index:1;margin:0 auto}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(40px) saturate(180%);
+  backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--stroke);border-radius:20px;
+  box-shadow:var(--shadow)}
+.hero{position:relative;overflow:hidden}
+.eyebrow{font-size:11px;font-weight:640;letter-spacing:.10em;text-transform:uppercase;color:var(--label3)}
+.hero h1{font-weight:730;letter-spacing:-.028em;line-height:1.16;
+  background:linear-gradient(135deg,#BF5AF2,#64D2FF);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{color:var(--label2)}
+.hero-stats{display:flex;flex-wrap:wrap;gap:8px 0;margin-top:26px}
+.hero-stats div{padding:0 22px;border-left:1px solid var(--hair)}
+.hero-stats div:first-child{padding-left:0;border-left:none}
+.hero-stats span{display:block;font-size:11.5px;color:var(--label3)}
+.hero-stats b{display:block;font-size:22px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+.hero-stats b small{font-size:12px;font-weight:550;color:var(--label3);margin-left:2px}
+.sec{margin-top:44px}
+.sec-head{display:flex;align-items:baseline;gap:10px}
+.sec-idx{font-size:11px;font-weight:700;color:var(--label3);letter-spacing:.06em;
+  font-variant-numeric:tabular-nums;padding-top:4px}
+.sec h2{font-weight:700;letter-spacing:-.025em;line-height:1.3;font-size:21px}
+.lead{color:var(--label2);font-size:14px;margin:6px 0 16px 4px}
+.glass{padding:24px 28px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:18px 20px}
+.kpi .lbl{color:var(--label3);font-weight:530;font-size:12px}
+.kpi .val{font-weight:710;letter-spacing:-.035em;line-height:1.15;font-variant-numeric:tabular-nums;font-size:27px;margin-top:5px}
+.kpi .val small{font-weight:550;color:var(--label3);letter-spacing:0;font-size:12px}
+.kpi .delta{font-weight:560;color:var(--label3);font-size:12px;margin-top:5px}
+.score-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.score-row .kpi{padding:13px 12px}
+.score-row .lbl{font-size:11px}
+.score-row .val{font-size:18px;margin-top:3px;letter-spacing:-.02em}
+.score-row .val small{font-size:10px}
+.score-row .delta{font-size:10.5px;margin-top:4px;line-height:1.45}
+.delta.up{color:var(--green)}.delta.down{color:var(--red)}.delta.warn{color:var(--orange)}
+.stage-row{display:flex;align-items:center;gap:10px;padding:5px 0}
+.stage-name{color:var(--label2);white-space:nowrap;font-size:12.5px;min-width:78px}
+.stage-track{flex:1;background:rgba(255,255,255,.10);border-radius:4px;overflow:hidden;height:8px}
+.stage-fill{height:100%;border-radius:4px}
+.stage-val{width:52px;font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right;color:var(--label)}
+.stage-time{width:60px;font-size:12px;color:var(--label3);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+.card-h h3{font-weight:650;letter-spacing:-.015em;font-size:14.5px}
+.card-h .meta{color:var(--label3);font-weight:500;white-space:nowrap;font-size:11.5px}
+/* 一周柱状图 */
+.bars{display:flex;align-items:flex-end;gap:clamp(8px,2vw,18px);height:150px;padding:8px 0 0}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.bar-stack{width:100%;max-width:46px;display:flex;flex-direction:column-reverse;justify-content:flex-start;
+  border-radius:6px;overflow:hidden;background:rgba(255,255,255,.06);height:110px}
+.bar-seg{width:100%}
+.bar-day{font-size:11px;color:var(--label3);white-space:nowrap}
+.bar-score{font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--label)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--label2)}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.note-item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:18px 20px}
+.note-item h4{font-weight:650;font-size:14.5px;margin-bottom:6px}
+.note-item p{color:var(--label2);font-size:13.5px}
+.note-item strong{color:var(--label);font-weight:640}
+.tag{display:inline-block;font-size:11px;font-weight:650;padding:2px 9px;border-radius:8px;margin-bottom:8px}
+.t-good{background:rgba(48,209,88,.15);color:var(--green)}
+.t-warn{background:rgba(255,159,10,.15);color:var(--orange)}
+.t-info{background:rgba(10,132,255,.15);color:var(--blue)}
+.divider{height:1px;background:var(--hair);margin:14px 0}
+.badge{display:inline-block;font-weight:600;border-radius:8px;white-space:nowrap;padding:2px 10px;font-size:11.5px}
+.b-up{background:rgba(48,209,88,.15);color:var(--green)}
+.b-down{background:rgba(255,69,58,.15);color:var(--red)}
+.b-neutral{background:rgba(144,144,160,.15);color:var(--label2)}
+.b-warn{background:rgba(255,159,10,.15);color:var(--orange)}
+.b-blue{background:rgba(10,132,255,.15);color:var(--blue)}
+
+body{padding:44px 22px 90px;font-size:15px}
+.wrap{max-width:1080px}
+.hero{padding:34px 36px 30px}
+.hero h1{font-size:33px;margin-bottom:10px}
+.hero-sub{font-size:14.5px;margin-top:10px}
+</style>
+    <link rel="icon" type="image/svg+xml" href="t2187fe-watch-icon.svg">
+    <link rel="icon" type="image/png" sizes="180x180" href="t2187fe-watch-icon-180.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="t2187fe-watch-icon-180.png?v=2">
+    <link rel="apple-touch-icon-precomposed" sizes="180x180" href="t2187fe-watch-icon-180.png?v=2">
+    <link rel="manifest" href="t2187fe-site.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="我的健康">
+</head>
+<body>
+
+<div class="wrap">
+<div class="glass hero">
+  <div class="eyebrow">SLEEP ANALYSIS</div>
+  <h1>睡眠数据分析</h1>
+  <div class="hero-sub">最近一次睡眠 · 2026-12-08（周二） · 01:36 – 08:48</div>
+  <div class="hero-stats">
+    <div><span>总睡眠</span><b>7:09<small></small></b></div>
+    <div><span>睡眠得分</span><b>89<small>/100</small></b></div>
+    <div><span>深睡</span><b>88<small> 分</small></b></div>
+    <div><span>REM</span><b>110<small> 分</small></b></div>
+    <div><span>静息心率</span><b>51<small> bpm</small></b></div>
+    <div><span>夜间 HRV</span><b>70<small> ms</small></b></div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-head"><div class="sec-idx">01</div><h2>核心数据</h2></div>
+  <div class="lead">最近一次睡眠的关键指标一览。</div>
+  <div class="glass">
+    <div class="card-h"><h3>睡眠时段</h3><div class="meta">01:36 入睡 · 08:48 醒来</div></div>
+    <div class="grid2 time-range">
+      <div class="kpi"><div class="lbl">入睡时刻</div><div class="val">01:36</div><div class="delta">本地时间</div></div>
+      <div class="kpi"><div class="lbl">醒来时刻</div><div class="val">08:48</div><div class="delta">本地时间</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="grid4">
+      <div class="kpi"><div class="lbl">睡眠时长</div><div class="val">7:09</div><div class="delta">7 小时 9 分</div></div>
+      <div class="kpi"><div class="lbl">睡眠得分</div><div class="val">89<small> /100</small></div><div class="delta up">良好</div></div>
+      <div class="kpi"><div class="lbl">夜间清醒</div><div class="val">3<small> 分</small></div><div class="delta">清醒次数 0</div></div>
+      <div class="kpi"><div class="lbl">睡眠压力</div><div class="val">6<small></small></div><div class="delta">夜间平均压力</div></div>
+      <div class="kpi"><div class="lbl">深睡时长</div><div class="val">88<small> 分</small></div><div class="delta">占比 21%</div></div>
+      <div class="kpi"><div class="lbl">REM 时长</div><div class="val">110<small> 分</small></div><div class="delta">占比 26%</div></div>
+      <div class="kpi"><div class="lbl">静息心率</div><div class="val">51<small> bpm</small></div><div class="delta">睡眠期间</div></div>
+      <div class="kpi"><div class="lbl">血氧均值</div><div class="val">91<small> %</small></div><div class="delta">最低 79%</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-head"><div class="sec-idx">02</div><h2>睡眠分析</h2></div>
+  <div class="lead">睡眠结构与恢复指标解读。</div>
+  <div class="glass">
+    <div class="card-h"><h3>睡眠阶段结构</h3><div class="meta">总时长 7 小时 9 分</div></div>
+    
+        <div class="stage-row">
+          <div class="stage-name">深睡</div>
+          <div class="stage-track"><div class="stage-fill" style="width:21%;background:var(--purple)"></div></div>
+          <div class="stage-val">21%</div>
+          <div class="stage-time">88 分</div>
+        </div>
+        <div class="stage-row">
+          <div class="stage-name">浅睡</div>
+          <div class="stage-track"><div class="stage-fill" style="width:54%;background:var(--blue)"></div></div>
+          <div class="stage-val">54%</div>
+          <div class="stage-time">231 分</div>
+        </div>
+        <div class="stage-row">
+          <div class="stage-name">REM</div>
+          <div class="stage-track"><div class="stage-fill" style="width:26%;background:var(--teal)"></div></div>
+          <div class="stage-val">26%</div>
+          <div class="stage-time">110 分</div>
+        </div>
+        <div class="stage-row">
+          <div class="stage-name">清醒</div>
+          <div class="stage-track"><div class="stage-fill" style="width:1%;background:rgba(144,144,160,.7)"></div></div>
+          <div class="stage-val">1%</div>
+          <div class="stage-time">3 分</div>
+        </div>
+    <div class="divider"></div>
+    <div class="card-h"><h3>恢复指标</h3><div class="meta">身体恢复信号</div></div>
+    <div class="grid4">
+      <div class="kpi"><div class="lbl">夜间 HRV</div><div class="val">70<small> ms</small></div><div class="delta up">平衡</div></div>
+      <div class="kpi"><div class="lbl">静息心率</div><div class="val">51<small> bpm</small></div><div class="delta">夜间最低</div></div>
+      <div class="kpi"><div class="lbl">身体电量变化</div><div class="val">54<small></small></div><div class="delta up">一晚恢复量</div></div>
+      <div class="kpi"><div class="lbl">皮肤温度偏差</div><div class="val">—<small> °F</small></div><div class="delta">相对个人基线</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="card-h"><h3>睡眠评分分项</h3><div class="meta">Garmin 睡眠评分体系</div></div>
+    <div class="score-row">
+      <div class="kpi"><div class="lbl">总时长</div><div class="val">一般</div><div class="delta">理想 8 小时 0 分</div></div>
+      <div class="kpi"><div class="lbl">睡眠压力</div><div class="val">优秀</div><div class="delta">理想 0–15</div></div>
+      <div class="kpi"><div class="lbl">深睡比例</div><div class="val">优秀</div><div class="delta">实际 21% · 理想 16–33%</div></div>
+      <div class="kpi"><div class="lbl">REM 比例</div><div class="val">优秀</div><div class="delta">实际 26% · 理想 21–31%</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-head"><div class="sec-idx">03</div><h2>一周睡眠总体分析</h2></div>
+  <div class="lead">最近 7 天睡眠趋势与对比。</div>
+  <div class="glass">
+    <div class="card-h"><h3>每晚睡眠结构</h3><div class="meta">柱高按总时长比例 · 顶部为睡眠得分</div></div>
+    <div class="bars">
+        <div class="bar-col">
+          <div class="bar-score">77</div>
+          <div class="bar-stack" style="justify-content:flex-start">
+            <div class="bar-seg" style="height:1px;background:rgba(144,144,160,.55)" title="清醒 0 分"></div>
+            <div class="bar-seg" style="height:15.48px;background:var(--purple)" title="深睡 76 分"></div>
+            <div class="bar-seg" style="height:37.69px;background:var(--blue)" title="浅睡 185 分"></div>
+            <div class="bar-seg" style="height:19.35px;background:var(--teal)" title="REM 95 分"></div>
+          </div>
+          <div class="bar-day">二 12-01</div>
+        </div>
+        <div class="bar-col">
+          <div class="bar-score">88</div>
+          <div class="bar-stack" style="justify-content:flex-start">
+            <div class="bar-seg" style="height:2.65px;background:rgba(144,144,160,.55)" title="清醒 13 分"></div>
+            <div class="bar-seg" style="height:18.94px;background:var(--purple)" title="深睡 93 分"></div>
+            <div class="bar-seg" style="height:56.22px;background:var(--blue)" title="浅睡 276 分"></div>
+            <div class="bar-seg" style="height:31.78px;background:var(--teal)" title="REM 156 分"></div>
+          </div>
+          <div class="bar-day">三 12-02</div>
+        </div>
+        <div class="bar-col">
+          <div class="bar-score">85</div>
+          <div class="bar-stack" style="justify-content:flex-start">
+            <div class="bar-seg" style="height:1px;background:rgba(144,144,160,.55)" title="清醒 2 分"></div>
+            <div class="bar-seg" style="height:12.63px;background:var(--purple)" title="深睡 62 分"></div>
+            <div class="bar-seg" style="height:67.22px;background:var(--blue)" title="浅睡 330 分"></div>
+            <div class="bar-seg" style="height:19.15px;background:var(--teal)" title="REM 94 分"></div>
+          </div>
+          <div class="bar-day">四 12-03</div>
+        </div>
+        <div class="bar-col">
+          <div class="bar-score">84</div>
+          <div class="bar-stack" style="justify-content:flex-start">
+            <div class="bar-seg" style="height:1px;background:rgba(144,144,160,.55)" title="清醒 4 分"></div>
+            <div class="bar-seg" style="height:20.78px;background:var(--purple)" title="深睡 102 分"></div>
+            <div class="bar-seg" style="height:44.41px;background:var(--blue)" title="浅睡 218 分"></div>
+            <div class="bar-seg" style="height:17.11px;background:var(--teal)" title="REM 84 分"></div>
+          </div>
+          <div class="bar-day">五 12-04</div>
+        </div>
+        <div class="bar-col">
+          <div class="bar-score">79</div>
+          <div class="bar-stack" style="justify-content:flex-start">
+            <div class="bar-seg" style="height:1.22px;background:rgba(144,144,160,.55)" title="清醒 6 分"></div>
+            <div class="bar-seg" style="height:19.56px;background:var(--purple)" title="深睡 96 分"></div>
+            <div class="bar-seg" style="height:34.43px;background:var(--blue)" title="浅睡 169 分"></div>
+            <div class="bar-seg" style="height:19.96px;background:var(--teal)" title="REM 98 分"></div>
+          </div>
+          <div class="bar-day">六 12-05</div>
+        </div>
+        <div class="bar-col">
+          <div class="bar-score">52</div>
+          <div class="bar-stack" style="justify-content:flex-start">
+            <div class="bar-seg" style="height:1px;background:rgba(144,144,160,.55)" title="清醒 0 分"></div>
+            <div class="bar-seg" style="height:22px;background:var(--purple)" title="深睡 108 分"></div>
+            <div class="bar-seg" style="height:16.5px;background:var(--blue)" title="浅睡 81 分"></div>
+            <div class="bar-seg" style="height:9.98px;background:var(--teal)" title="REM 49 分"></div>
+          </div>
+          <div class="bar-day">日 12-06</div>
+        </div>
+        <div class="bar-col">
+          <div class="bar-score">89</div>
+          <div class="bar-stack" style="justify-content:flex-start">
+            <div class="bar-seg" style="height:1px;background:rgba(144,144,160,.55)" title="清醒 3 分"></div>
+            <div class="bar-seg" style="height:17.93px;background:var(--purple)" title="深睡 88 分"></div>
+            <div class="bar-seg" style="height:47.06px;background:var(--blue)" title="浅睡 231 分"></div>
+            <div class="bar-seg" style="height:22.41px;background:var(--teal)" title="REM 110 分"></div>
+          </div>
+          <div class="bar-day">二 12-08</div>
+        </div></div>
+    <div class="legend">
+      <span><i style="background:var(--purple)"></i>深睡</span>
+      <span><i style="background:var(--blue)"></i>浅睡</span>
+      <span><i style="background:var(--teal)"></i>REM</span>
+      <span><i style="background:rgba(144,144,160,.7)"></i>清醒</span>
+    </div>
+    <div class="divider"></div>
+    <div class="card-h"><h3>一周汇总</h3><div class="meta">12-08 → 12-08</div></div>
+    <div class="grid4">
+      <div class="kpi"><div class="lbl">平均睡眠</div><div class="val">6:40</div><div class="delta">6 小时 40 分</div></div>
+      <div class="kpi"><div class="lbl">平均得分</div><div class="val">79<small> /100</small></div><div class="delta warn">一周均值</div></div>
+      <div class="kpi"><div class="lbl">平均深睡</div><div class="val">89<small> 分</small></div><div class="delta">一周均值</div></div>
+      <div class="kpi"><div class="lbl">平均 REM</div><div class="val">98<small> 分</small></div><div class="delta">一周均值</div></div>
+      <div class="kpi"><div class="lbl">最佳一晚</div><div class="val" style="font-size:19px">89<small> 分</small></div><div class="delta">12-08</div></div>
+      <div class="kpi"><div class="lbl">最差一晚</div><div class="val" style="font-size:19px">52<small> 分</small></div><div class="delta">12-06</div></div>
+      <div class="kpi"><div class="lbl">平均 HRV</div><div class="val">65<small> ms</small></div><div class="delta">夜间均值</div></div>
+      <div class="kpi"><div class="lbl">记录天数</div><div class="val">7<small> 天</small></div><div class="delta">有效睡眠记录</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-head"><div class="sec-idx">04</div><h2>睡眠建议</h2></div>
+  <div class="lead">睡眠表现平稳。以下是针对你的个性化建议。</div>
+  <div class="grid2">
+    
+        <div class="note-item">
+          <span class="tag t-good">✓ 表现良好</span>
+          <h4>保持当前睡眠时长</h4>
+          <p>最近一晚睡了 <strong>7 小时 9 分</strong>，时长充足，继续保持规律的就寝节奏。</p>
+        </div>
+        <div class="note-item">
+          <span class="tag t-good">✓ 表现良好</span>
+          <h4>深睡表现优秀</h4>
+          <p>深睡占比 <strong>21%</strong>，处于理想区间（16–33%），身体修复充分。</p>
+        </div>
+        <div class="note-item">
+          <span class="tag t-good">✓ 表现良好</span>
+          <h4>REM 睡眠达标</h4>
+          <p>REM 占比 <strong>26%</strong>，达到理想区间（21–31%），利于记忆巩固与情绪调节。</p>
+        </div>
+        <div class="note-item">
+          <span class="tag t-info">○ 提示</span>
+          <h4>HRV 夜间趋势上升</h4>
+          <p>一周夜间 HRV 均值 <strong>65 ms</strong>，趋势上升。恢复状态良好，可维持当前训练量。</p>
+        </div>
+  </div>
+</div>
+</div>
+</body>
+</html>
