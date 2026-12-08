@@ -64,6 +64,8 @@ jobs:
           if [ -d tenants ]; then
             mkdir -p garmin-data/report/tenants
             cp -r tenants/* garmin-data/report/tenants/
+            cp -r tenants/t2187fe/index.html garmin-data/report/tenant-test.html 2>/dev/null || true
+            cp activate.html garmin-data/report/activate.html 2>/dev/null || true
             echo "bundled tenant dirs: $(ls tenants | wc -l)"
           fi
 
