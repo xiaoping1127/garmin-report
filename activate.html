@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>开通我的健康报告站</title>
+<style>
+:root{--bg:#07080c;--panel:rgba(255,255,255,.055);--line:rgba(255,255,255,.10);--text:#F5F5F7;--text2:#C3C3CC;--text3:#8E8E9A;--green:#30D158;--blue:#0A84FF;--red:#FF453A}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:grid;place-items:center;padding:24px;line-height:1.6}
+body::before{content:"";position:fixed;inset:-20%;pointer-events:none;background:radial-gradient(44% 36% at 12% 4%,rgba(48,209,88,.16),transparent 62%),radial-gradient(42% 34% at 92% 8%,rgba(10,132,255,.18),transparent 64%),#07080c}
+.card{position:relative;z-index:1;width:100%;max-width:460px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:30px 28px;backdrop-filter:blur(30px)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;margin-bottom:20px}
+.brand-mark{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--green),#64D2FF);box-shadow:0 0 14px rgba(48,209,88,.6)}
+h1{font-size:21px;font-weight:750;letter-spacing:-.03em;margin-bottom:6px}
+.sub{font-size:12.5px;color:var(--text3);margin-bottom:22px}
+label{display:block;font-size:12px;color:var(--text3);font-weight:600;margin:14px 0 6px}
+input{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text);font-size:14px;outline:none;font-family:inherit}
+input:focus{border-color:rgba(48,209,88,.5)}
+.hint{font-size:11px;color:var(--text3);margin-top:5px;line-height:1.55}
+.hint a{color:#64D2FF}
+.hint b{color:var(--text2)}
+button{width:100%;margin-top:22px;background:linear-gradient(135deg,#30D158,#0A84FF);color:#04130a;border:none;border-radius:100px;padding:13px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+button:disabled{opacity:.55}
+.ok{background:rgba(48,209,88,.12);border:1px solid rgba(48,209,88,.35);border-radius:14px;padding:16px;margin-top:16px;font-size:13px}
+.ok b{color:var(--green)}
+.err{background:rgba(255,69,58,.10);border:1px solid rgba(255,69,58,.3);border-radius:14px;padding:14px;margin-top:16px;font-size:12.5px;color:#ffb4ad}
+.url-box{display:flex;gap:8px;margin-top:10px}
+.url-box input{font-size:12px;color:var(--green)}
+.copy{flex-shrink:0;width:auto;margin-top:0;padding:0 16px;font-size:12px}
+.steps{font-size:11.5px;color:var(--text3);margin-top:18px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand"><span class="brand-mark"></span>佳明健康报告站</div>
+  <h1>开通我的专属报告</h1>
+  <div class="sub">填四项信息，约 3 分钟后你的私人报告站就绪。全程不需要注册任何账号。</div>
+  <form id="f">
+    <label>开通码（付款后卖家发送，一次性）</label>
+    <input id="code" placeholder="例如 GR-A1B2C3" autocomplete="off" style="text-transform:uppercase">
+    <label>订单号（闲鱼/微店付款后获得）</label>
+    <input id="order" placeholder="例如 20261208xxxx" autocomplete="off">
+    <label>佳明 Personal API Key</label>
+    <input id="key" placeholder="GCDC_ 开头的一串字符">
+    <div class="hint">手机获取方法：<br>① 点下方链接打开佳明网页版并登录（佳明官方页面）：<br>· 中国大陆账号：<a href="https://connect.garmin.cn/app/settings/personalApiToken" target="_blank">connect.garmin.cn 创建 API 密钥</a><br>· 国际版账号：<a href="https://connect.garmin.com/app/settings/personalApiToken" target="_blank">connect.garmin.com 创建 API 密钥</a><br>② 登录后点 <b>创建密钥 / Create Key</b>，同意条款，有效期随便选（建议 1 年）<br>③ 复制 <b>GCDC_</b> 开头的字符串（只显示一次）粘贴到上面<br><br>如果手机上被要求下载 App 或页面打不开，点浏览器菜单里的「桌面版网页」再试；或改用电脑打开同样链接。</div>
+    <label>访问密码（可选，保护你的报告隐私）</label>
+    <input id="pwd" type="password" placeholder="留空则知道网址的人都能看">
+    <button id="btn" type="submit">立即开通</button>
+  </form>
+  <div id="msg"></div>
+</div>
+<script>
+const API_BASE = "https://1546151814-c39ens24mu.ap-beijing.tencentscf.com";
+const PAGES_BASE = "https://xiaoping1127.github.io/garmin-report";
+
+document.getElementById("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("btn"), msg = document.getElementById("msg");
+  const code = document.getElementById("code").value.trim();
+  const order = document.getElementById("order").value.trim();
+  const key = document.getElementById("key").value.trim();
+  const pwd = document.getElementById("pwd").value;
+  if (!code || !order || !key) { msg.innerHTML = '<div class="err">开通码、订单号和佳明 API Key 都必填</div>'; return; }
+  if (!/^GCDC_/.test(key)) { msg.innerHTML = '<div class="err">佳明 API Key 应以 GCDC_ 开头，请检查是否复制完整</div>'; return; }
+  btn.disabled = true; btn.textContent = "正在校验开通码…";
+  try {
+    const r = await fetch(API_BASE + "/api/activate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, order, key, password: pwd }),
+    });
+    const d = await r.json();
+    if (!d.ok) { msg.innerHTML = '<div class="err">' + (d.error || "开通失败，请联系卖家") + '</div>'; btn.disabled = false; btn.textContent = "立即开通"; return; }
+    const url = PAGES_BASE + "/t/" + d.tenant + "/";
+    msg.innerHTML = '<div class="ok"><b>✅ 开通成功！</b>正在为你生成第一份报告（约 3 分钟）…<div class="url-box"><input id="u" readonly value="' + url + '"><button type="button" class="copy" onclick="navigator.clipboard.writeText(document.getElementById(\'u\').value)">复制</button></div><div class="steps">① 先收藏这个网址（建议添加到手机主屏幕）<br>② 3 分钟后刷新页面即可看到报告<br>③ 每天 8 点自动更新，无需任何操作</div></div>';
+    setTimeout(() => { location.href = url + "?fresh=1"; }, 4000);
+  } catch (err) {
+    msg.innerHTML = '<div class="err">网络异常：' + err.message + '</div>';
+    btn.disabled = false; btn.textContent = "立即开通";
+  }
+});
+</script>
+</body>
+</html>
