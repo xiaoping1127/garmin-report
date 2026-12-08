@@ -12,6 +12,8 @@ on:
       - "engine/**"
       - "assets/**"
       - "package.json"
+      - "tenants/**"
+      - "activate.html"
       - ".github/workflows/build.yml"
 
 permissions:
@@ -55,6 +57,14 @@ jobs:
           node scripts/build_report.cjs --home ./garmin-data --no-tiles
           if [ -n "${GATE_PASSWORD:-}" ]; then
             node scripts/add-access-gate.cjs --home ./garmin-data --password "$GATE_PASSWORD"
+          fi
+
+      - name: Bundle tenant reports into artifact
+        run: |
+          if [ -d tenants ]; then
+            mkdir -p garmin-data/report/tenants
+            cp -r tenants/* garmin-data/report/tenants/
+            echo "bundled tenant dirs: $(ls tenants | wc -l)"
           fi
 
       - name: Upload Pages artifact
