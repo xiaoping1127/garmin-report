@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>所有活动</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0f;
+            color: rgba(255, 255, 255, 0.92);
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', sans-serif;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 16px 18px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .back-btn {
+            width: 36px;
+            height: 36px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .header .count {
+            margin-left: auto;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* 筛选器 */
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 6px;
+        }
+
+        .filter-group select {
+            width: 100%;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+
+        .filter-group select:focus {
+            outline: none;
+            border-color: rgba(10, 132, 255, 0.5);
+        }
+
+        .filter-group select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        /* 统计摘要 */
+        .stats-summary {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 80px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2px;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.45);
+        }
+
+        /* 活动列表 */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .activity-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(0, 122, 255, 0.15);
+            border: 1px solid rgba(0, 122, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .activity-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .activity-name {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .activity-meta {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .activity-stats {
+            display: flex;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 1px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        @media (min-width: 768px) {
+            body {
+                max-width: 720px;
+                margin: 0 auto;
+                padding: 24px;
+            }
+
+            .activity-stats {
+                gap: 20px;
+            }
+
+            .filters {
+                flex-wrap: nowrap;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .filters {
+                gap: 8px;
+            }
+
+            .filter-group {
+                min-width: calc(50% - 4px);
+            }
+
+            .stats-summary {
+                gap: 8px;
+            }
+
+            .stat-card {
+                min-width: calc(33% - 6px);
+                padding: 10px 8px;
+            }
+
+            .stat-value {
+                font-size: 16px;
+            }
+        }
+
+        @media (max-width: 374px) {
+            .activity-stats {
+                gap: 8px;
+            }
+
+            .stat-item:nth-child(3) {
+                display: none;
+            }
+        }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="watch-icon.svg">
+    <link rel="icon" type="image/png" sizes="180x180" href="watch-icon-180.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="watch-icon-180.png?v=2">
+    <link rel="apple-touch-icon-precomposed" sizes="180x180" href="watch-icon-180.png?v=2">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="我的健康">
+</head>
+<body>
+    <div class="header">
+        <button class="back-btn" onclick="goBack()">←</button>
+        <h1>所有活动</h1>
+        <span class="count" id="count">加载中...</span>
+    </div>
+
+    <!-- 筛选器 -->
+    <div class="filters">
+        <div class="filter-group">
+            <label>年份</label>
+            <select id="yearFilter" onchange="applyFilters()">
+                <option value="all">全部年份</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>月份</label>
+            <select id="monthFilter" onchange="applyFilters()">
+                <option value="all">全部月份</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- 统计摘要 -->
+    <div class="stats-summary" id="statsSummary">
+        <div class="stat-card">
+            <div class="stat-value" id="totalCount">0</div>
+            <div class="stat-label">活动次数</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="totalDistance">0</div>
+            <div class="stat-label">总距离(km)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="totalDuration">0</div>
+            <div class="stat-label">总时长</div>
+        </div>
+    </div>
+
+    <!-- 活动列表 -->
+    <div class="activity-list" id="list">
+        <div class="empty-state">
+            <div class="icon">📊</div>
+            <div>正在加载活动数据...</div>
+        </div>
+    </div>
+
+    <script src="activities-data.js"></script>
+    <script>
+function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        function getActivityIcon(type) {
+            const icons = {
+                'running': '🏃',
+                'cycling': '🚴',
+                'swimming': '🏊',
+                'walking': '🚶',
+                'hiking': '🥾',
+                'training': '💪',
+                'cardio': '❤️',
+                'strength_training': '🏋️',
+                'yoga': '🧘',
+                'other': '🏅'
+            };
+            return icons[type] || '🏅';
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr.replace(' ', 'T'));
+            const month = (d.getMonth() + 1).toString().padStart(2, '0');
+            const day = d.getDate().toString().padStart(2, '0');
+            return `${month}-${day}`;
+        }
+
+        function getWeekNumber(dateStr) {
+            const d = new Date(dateStr.replace(' ', 'T'));
+            const startOfYear = new Date(d.getFullYear(), 0, 1);
+            const days = Math.floor((d - startOfYear) / (24 * 60 * 60 * 1000));
+            return Math.ceil((days + startOfYear.getDay() + 1) / 7);
+        }
+
+        function parseDuration(durationStr) {
+            const parts = durationStr.split(':').map(Number);
+            if (parts.length === 3) {
+                return parts[0] * 3600 + parts[1] * 60 + parts[2];
+            } else if (parts.length === 2) {
+                return parts[0] * 60 + parts[1];
+            }
+            return 0;
+        }
+
+        function formatTotalDuration(seconds) {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            if (h > 0) return `${h}h ${m}m`;
+            return `${m}m`;
+        }
+
+        function initFilters() {
+            const years = new Set();
+            const months = new Set();
+
+            allActivities.forEach(a => {
+                const d = new Date(a.date.replace(' ', 'T'));
+                years.add(d.getFullYear());
+                months.add(d.getMonth() + 1);
+            });
+
+            const yearSelect = document.getElementById('yearFilter');
+            [...years].sort((a, b) => b - a).forEach(y => {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.textContent = y + '年';
+                yearSelect.appendChild(opt);
+            });
+
+            const monthSelect = document.getElementById('monthFilter');
+            for (let m = 1; m <= 12; m++) {
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.textContent = m + '月';
+                monthSelect.appendChild(opt);
+            }
+        }
+
+        function applyFilters() {
+            const year = document.getElementById('yearFilter').value;
+            const month = document.getElementById('monthFilter').value;
+
+            let filtered = allActivities.filter(a => {
+                const d = new Date(a.date.replace(' ', 'T'));
+                if (year !== 'all' && d.getFullYear() != year) return false;
+                if (month !== 'all' && (d.getMonth() + 1) != month) return false;
+                return true;
+            });
+
+            // 按日期降序排序
+            filtered.sort((a, b) => new Date(b.date.replace(' ', 'T')) - new Date(a.date.replace(' ', 'T')));
+
+            renderActivities(filtered);
+            updateStats(filtered);
+        }
+
+        function updateStats(activities) {
+            const count = activities.length;
+            const totalDist = activities.reduce((sum, a) => sum + parseFloat(a.distance), 0);
+            const totalDur = activities.reduce((sum, a) => sum + parseDuration(a.duration), 0);
+
+            document.getElementById('totalCount').textContent = count;
+            document.getElementById('totalDistance').textContent = totalDist.toFixed(1);
+            document.getElementById('totalDuration').textContent = formatTotalDuration(totalDur);
+        }
+
+        function renderActivities(activities) {
+            const listEl = document.getElementById('list');
+            const countEl = document.getElementById('count');
+
+            if (!activities || activities.length === 0) {
+                listEl.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📭</div>
+                        <div>暂无活动数据</div>
+                        <div style="margin-top: 8px; font-size: 13px;">请调整筛选条件</div>
+                    </div>
+                `;
+                countEl.textContent = '0 条';
+                return;
+            }
+
+            countEl.textContent = `${activities.length} 条`;
+
+            listEl.innerHTML = activities.map(a => `
+                <div class="glass activity-item">
+                    <div class="activity-icon">${getActivityIcon(a.type)}</div>
+                    <div class="activity-info">
+                        <div class="activity-name">${a.name}</div>
+                        <div class="activity-meta">
+                            <span>${formatDate(a.date)}</span>
+                            <span>${a.duration}</span>
+                            ${a.avgHR ? `<span>❤️ ${a.avgHR}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="activity-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">${a.distance} km</div>
+                            <div class="stat-label">距离</div>
+                        </div>
+                        ${a.pace ? `
+                        <div class="stat-item">
+                            <div class="stat-value">${a.pace}</div>
+                            <div class="stat-label">配速</div>
+                        </div>
+                        ` : ''}
+                        <div class="stat-item">
+                            <div class="stat-value">${a.calories || '-'}</div>
+                            <div class="stat-label">卡路里</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 初始化
+        initFilters();
+        applyFilters();
+    </script>
+</body>
+</html>

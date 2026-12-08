@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#07080c">
+<title>运动 · 佳明数据</title>
+<style>
+:root{
+  --bg:#07080c;--panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.035);
+  --line:rgba(255,255,255,.10);--text:#F5F5F7;--text2:#C3C3CC;--text3:#8E8E9A;
+  --blue:#0A84FF;--green:#30D158;--orange:#FF9F0A;--red:#FF453A;--purple:#BF5AF2;--teal:#64D2FF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.55;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;background:
+  radial-gradient(44% 36% at 12% 4%,rgba(48,209,88,.18),transparent 62%),
+  radial-gradient(42% 34% at 92% 8%,rgba(10,132,255,.18),transparent 64%),
+  radial-gradient(38% 32% at 84% 88%,rgba(191,90,242,.14),transparent 62%),
+  radial-gradient(36% 30% at 4% 92%,rgba(100,210,255,.10),transparent 62%),#07080c}
+.shell{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:22px 20px 40px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--text);text-decoration:none;font-weight:700;letter-spacing:-.02em;font-size:15px}
+.brand-mark{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--teal));box-shadow:0 0 14px rgba(48,209,88,.6)}
+.tabs{display:flex;gap:4px;padding:4px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px}
+.tabs a{font-size:13px;color:var(--text2);text-decoration:none;padding:6px 16px;border-radius:8px;font-weight:600}
+.tabs a.active{background:rgba(255,255,255,.12);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.update-strip{display:flex;align-items:center;flex-wrap:wrap;gap:9px;font-size:11.5px;color:var(--text3);margin-bottom:20px;letter-spacing:.01em}
+.update-strip b{color:var(--text2);font-weight:600}
+.update-strip .sep{width:3px;height:3px;border-radius:50%;background:var(--text3);opacity:.5}
+.update-strip .muted b{font-weight:500;color:var(--text3)}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(48,209,88,.45);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(48,209,88,.4)}70%{box-shadow:0 0 0 7px rgba(48,209,88,0)}100%{box-shadow:0 0 0 0 rgba(48,209,88,0)}}
+.hero{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;padding:26px 28px;border-radius:22px;background:
+  linear-gradient(135deg,rgba(48,209,88,.15),rgba(10,132,255,.06) 52%,rgba(191,90,242,.10)),
+  rgba(255,255,255,.045);border:1px solid var(--line);margin-bottom:14px;box-shadow:0 20px 60px -30px rgba(0,0,0,.8);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-80px;top:-100px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(48,209,88,.16),transparent 65%)}
+.kicker{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--text3);font-weight:650;margin-bottom:8px}
+.hero h1{font-size:31px;font-weight:760;letter-spacing:-.04em;line-height:1.15}
+.hero p{font-size:13px;color:var(--text2);margin-top:9px;max-width:440px;overflow-wrap:anywhere}
+.hero-side{display:flex;gap:22px;flex-shrink:0;position:relative;z-index:1}
+.hero-side div{text-align:right}
+.hero-side span{display:block;font-size:10.5px;color:var(--text3);margin-bottom:2px}
+.hero-side b{font-size:22px;font-weight:720;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hero-side small{font-size:10px;color:var(--text3);font-weight:500;margin-left:2px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 2px 12px}
+.section-head h2{font-size:16px;font-weight:680;letter-spacing:-.02em}
+.section-head span{font-size:11px;color:var(--text3)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.grid>*,.compare-grid>*,.stat-grid>*,.link-grid>*{min-width:0}
+.metric{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 15px;overflow:hidden;min-width:0}
+.metric::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:2px;border-radius:2px;background:var(--accent);opacity:.9}
+.metric.wide{grid-column:span 2}
+.metric-head{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--text3);font-weight:560}
+.metric-head i{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.7}
+.metric-value{font-size:28px;font-weight:730;letter-spacing:-.04em;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+.metric-value small{font-size:11px;color:var(--text3);font-weight:550;margin-left:3px;letter-spacing:0}
+.metric-sub{font-size:10.5px;color:var(--text3);margin-top:3px;line-height:1.45;overflow-wrap:anywhere}
+.stage-bar{display:flex;height:7px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.08);margin-top:8px}
+.stage-bar i{height:100%;display:block}
+.stage-bar .deep{background:#5B8DEF}.stage-bar .light{background:#64D2FF}.stage-bar .rem{background:#BF5AF2}.stage-bar .awake{background:rgba(255,255,255,.28)}
+.stage-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:9.5px;color:var(--text3);margin-top:5px}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.compare{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:15px 16px 13px}
+.compare-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.compare-label{font-size:12px;font-weight:650}
+.compare-status{font-size:10px;color:var(--text3);margin-top:2px}
+.spark{width:104px;height:30px;flex-shrink:0;opacity:.9}
+.triple{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px}
+.triple div{background:rgba(255,255,255,.035);border-radius:10px;padding:7px 9px;min-width:0}
+.triple span{display:block;font-size:9.5px;color:var(--text3)}
+.triple b{font-size:17px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.triple small{font-size:9px;color:var(--text3);margin-left:2px}
+.trend{font-size:10.5px;color:var(--text3);margin-top:9px}
+.trend.good{color:var(--green)}.trend.bad{color:var(--orange)}.trend.flat{color:var(--text3)}
+.link-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.link-card{display:block;text-decoration:none;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;transition:.18s ease}
+.link-card:hover{background:rgba(255,255,255,.085);border-color:rgba(255,255,255,.18);transform:translateY(-2px)}
+.link-card b{display:block;font-size:13px;font-weight:650;margin-bottom:3px}
+.link-card span{font-size:10.5px;color:var(--text3);line-height:1.45}
+.foot{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);font-size:10px;color:var(--text3);line-height:1.7}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat span{font-size:11px;color:var(--text3)}
+.stat b{display:block;font-size:25px;font-weight:720;letter-spacing:-.04em;margin-top:3px}
+.stat small{font-size:10px;color:var(--text3);font-weight:500;margin-left:2px}
+.chart{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:18px 18px 12px;margin-top:10px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:120px;margin-top:12px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%}
+.bar{width:100%;max-width:44px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--blue),rgba(10,132,255,.25));min-height:2px}
+.bar-label{font-size:9px;color:var(--text3)}
+.activity-list{background:var(--panel2);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:10px}
+.activity{display:grid;grid-template-columns:64px 1fr 74px 70px 62px;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.06);font-size:11.5px}
+.activity:last-child{border-bottom:none}
+.activity .date{color:var(--text3);font-variant-numeric:tabular-nums}
+.activity .name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.activity .metric-s{text-align:right;font-variant-numeric:tabular-nums}
+.activity .metric-s span{display:block;font-size:9px;color:var(--text3)}
+.activity .metric-s b{font-weight:600;font-size:11.5px}
+.type-dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:6px;background:var(--green)}
+@media (max-width:820px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .compare-grid{grid-template-columns:1fr}
+  .link-grid{grid-template-columns:repeat(2,1fr)}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .metric.wide{grid-column:span 2}
+}
+@media (max-width:520px){
+  .shell{padding:14px 12px 28px}
+  .nav{margin-bottom:16px}
+  .brand{font-size:13px}
+  .tabs a{padding:5px 12px;font-size:12px}
+  .hero{padding:20px 18px;display:block}
+  .hero h1{font-size:27px}
+  .hero p{font-size:12px}
+  .hero-side{margin-top:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-content:space-between;gap:10px}
+  .hero-side div{text-align:left;min-width:0}
+  .hero-side b{font-size:19px}
+  .hero-side b small{display:block;margin:1px 0 0}
+  .grid{gap:8px}
+  .metric{padding:12px 12px 11px;border-radius:14px}
+  .metric-value{font-size:24px}
+  .metric-sub{font-size:10px}
+  .compare{padding:13px 14px}
+  .spark{width:88px}
+  .activity{grid-template-columns:52px 1fr 58px 55px;padding:11px 12px}
+  .activity .metric-s:nth-child(4){display:none}
+  .activity-list .activity:first-child{padding-top:13px}
+  .section-head{margin-top:22px}
+}
+</style>
+    <link rel="icon" type="image/svg+xml" href="watch-icon.svg">
+    <link rel="icon" type="image/png" sizes="180x180" href="watch-icon-180.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="watch-icon-180.png?v=2">
+    <link rel="apple-touch-icon-precomposed" sizes="180x180" href="watch-icon-180.png?v=2">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="我的健康">
+</head>
+<body>
+<div class="shell">
+<nav class="nav">
+  <a class="brand" href="index.html"><span class="brand-mark"></span><span>我的健康</span></a>
+  <div class="tabs">
+    <a href="index.html" class="">健康</a>
+    <a href="sport.html" class="active">运动</a>
+  </div>
+</nav>
+<div class="update-strip">
+  <span class="pulse"></span>
+  <span>健康数据 <b>12/08</b></span>
+  <span class="sep"></span>
+  <span>运动数据 <b>12/04</b></span>
+  <span class="sep"></span>
+  <span class="muted">报告生成 <b>12-08 21:53</b></span>
+</div>
+<section class="hero">
+  <div>
+    <div class="kicker">TRAINING</div>
+    <h1>运动</h1>
+    <p>训练记录与负荷独立呈现。本周 1 次运动，累计 0.9 km；当前负荷比 4.00。</p>
+  </div>
+  <div class="hero-side">
+    <div><span>本周</span><b>1<small>次</small></b></div>
+    <div><span>本周里程</span><b>0.9<small>km</small></b></div>
+    <div><span>恢复状态</span><b style="font-size:18px">恢复良好</b></div>
+  </div>
+</section>
+
+<div class="section-head"><h2>训练概览</h2><span>近 7 天 / 28 天</span></div>
+<div class="stat-grid">
+  <div class="stat"><span>近 7 天训练负荷</span><b>9</b><small>load</small></div>
+  <div class="stat"><span>近 28 天训练负荷</span><b>9</b><small>load</small></div>
+  <div class="stat"><span>负荷比 ACWR</span><b>4.00</b><small>偏高</small></div>
+  <div class="stat"><span>上次运动</span><b style="font-size:19px">12/04</b><small>4 天前</small></div>
+</div>
+
+<div class="chart">
+  <div class="section-head" style="margin:0"><h2>每周训练负荷</h2><span>最近 8 周</span></div>
+  <div class="bars"><div class="bar-col">
+  <div class="bar" style="height:100%"></div>
+  <div class="bar-label">10/19</div>
+</div><div class="bar-col">
+  <div class="bar" style="height:35%"></div>
+  <div class="bar-label">10/26</div>
+</div><div class="bar-col">
+  <div class="bar" style="height:2%"></div>
+  <div class="bar-label">11/02</div>
+</div><div class="bar-col">
+  <div class="bar" style="height:46%"></div>
+  <div class="bar-label">11/09</div>
+</div><div class="bar-col">
+  <div class="bar" style="height:2%"></div>
+  <div class="bar-label">11/16</div>
+</div><div class="bar-col">
+  <div class="bar" style="height:2%"></div>
+  <div class="bar-label">11/23</div>
+</div><div class="bar-col">
+  <div class="bar" style="height:5%"></div>
+  <div class="bar-label">11/30</div>
+</div><div class="bar-col">
+  <div class="bar" style="height:2%"></div>
+  <div class="bar-label">12/07</div>
+</div></div>
+</div>
+
+<div class="section-head"><h2>最近运动</h2><span>点击下方进入完整明细</span></div>
+<div class="activity-list"><div class="activity">
+  <div class="date">12/04</div>
+  <div class="name"><span class="type-dot"></span>阿坝藏族羌族自治州 徒步</div>
+  <div class="metric-s"><span>距离</span><b>0.9 km</b></div>
+  <div class="metric-s"><span>配速</span><b>27'03"</b></div>
+  <div class="metric-s"><span>心率</span><b>109</b></div>
+</div><div class="activity">
+  <div class="date">11/09</div>
+  <div class="name"><span class="type-dot"></span>阿坝藏族羌族自治州 徒步</div>
+  <div class="metric-s"><span>距离</span><b>7.3 km</b></div>
+  <div class="metric-s"><span>配速</span><b>39'01"</b></div>
+  <div class="metric-s"><span>心率</span><b>113</b></div>
+</div><div class="activity">
+  <div class="date">11/01</div>
+  <div class="name"><span class="type-dot"></span>阿坝藏族羌族自治州 徒步</div>
+  <div class="metric-s"><span>距离</span><b>2.8 km</b></div>
+  <div class="metric-s"><span>配速</span><b>48'00"</b></div>
+  <div class="metric-s"><span>心率</span><b>110</b></div>
+</div><div class="activity">
+  <div class="date">10/23</div>
+  <div class="name"><span class="type-dot"></span>阿坝藏族羌族自治州 徒步</div>
+  <div class="metric-s"><span>距离</span><b>4.7 km</b></div>
+  <div class="metric-s"><span>配速</span><b>26'54"</b></div>
+  <div class="metric-s"><span>心率</span><b>134</b></div>
+</div><div class="activity">
+  <div class="date">10/21</div>
+  <div class="name"><span class="type-dot"></span>跑步</div>
+  <div class="metric-s"><span>距离</span><b>0.2 km</b></div>
+  <div class="metric-s"><span>配速</span><b>23'11"</b></div>
+  <div class="metric-s"><span>心率</span><b>109</b></div>
+</div><div class="activity">
+  <div class="date">10/13</div>
+  <div class="name"><span class="type-dot"></span>阿坝藏族羌族自治州 徒步</div>
+  <div class="metric-s"><span>距离</span><b>1.4 km</b></div>
+  <div class="metric-s"><span>配速</span><b>14'51"</b></div>
+  <div class="metric-s"><span>心率</span><b>125</b></div>
+</div><div class="activity">
+  <div class="date">10/13</div>
+  <div class="name"><span class="type-dot"></span>阿坝藏族羌族自治州 徒步</div>
+  <div class="metric-s"><span>距离</span><b>4.3 km</b></div>
+  <div class="metric-s"><span>配速</span><b>51'32"</b></div>
+  <div class="metric-s"><span>心率</span><b>109</b></div>
+</div><div class="activity">
+  <div class="date">09/30</div>
+  <div class="name"><span class="type-dot"></span>阿坝藏族羌族自治州 徒步</div>
+  <div class="metric-s"><span>距离</span><b>1.2 km</b></div>
+  <div class="metric-s"><span>配速</span><b>20'35"</b></div>
+  <div class="metric-s"><span>心率</span><b>133</b></div>
+</div><div class="activity">
+  <div class="date">09/29</div>
+  <div class="name"><span class="type-dot"></span>阿坝藏族羌族自治州 徒步</div>
+  <div class="metric-s"><span>距离</span><b>1.1 km</b></div>
+  <div class="metric-s"><span>配速</span><b>55'29"</b></div>
+  <div class="metric-s"><span>心率</span><b>89</b></div>
+</div><div class="activity">
+  <div class="date">09/27</div>
+  <div class="name"><span class="type-dot"></span>阿坝藏族羌族自治州 徒步</div>
+  <div class="metric-s"><span>距离</span><b>4.3 km</b></div>
+  <div class="metric-s"><span>配速</span><b>36'05"</b></div>
+  <div class="metric-s"><span>心率</span><b>113</b></div>
+</div></div>
+
+<div class="section-head"><h2>运动详情</h2><span>按需查看</span></div>
+<div class="link-grid">
+  <a class="link-card" href="today.html"><b>今日活动</b><span>最近一次运动与轨迹</span></a>
+  <a class="link-card" href="activities.html"><b>全部活动</b><span>历史运动记录</span></a>
+  <a class="link-card" href="overall.html"><b>训练体检</b><span>负荷 · 效率 · 训练建议</span></a>
+  <a class="link-card" href="index.html"><b>返回健康</b><span>恢复与睡眠指标</span></a>
+</div>
+
+<div class="foot">
+  运动数据更新至 2026.12.04，本页生成于 12-08 21:53。训练负荷来自 Garmin activityTrainingLoad；恢复时间基于上次运动时间判断。
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今日跑步数据分析</title>
+<style>body{margin:0;background:#08090d}</style>
+    <link rel="icon" type="image/svg+xml" href="watch-icon.svg">
+    <link rel="icon" type="image/png" sizes="180x180" href="watch-icon-180.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="watch-icon-180.png?v=2">
+    <link rel="apple-touch-icon-precomposed" sizes="180x180" href="watch-icon-180.png?v=2">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="我的健康">
+</head>
+<body>
+
+<script>
+(function(){
+  var w = window.innerWidth || 0;
+  var ua = navigator.userAgent || '';
+  var isMobile = w <= 860 || /Android|iPhone|iPad|iPod|Mobile|MicroMessenger/i.test(ua);
+  location.replace(isMobile ? 'today-mobile.html' : 'today-desktop.html');
+})();
+</script>
+</body>
+</html>

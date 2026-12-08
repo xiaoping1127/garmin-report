@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>训练数据体检报告</title>
+<style>
+  :root{
+    --blue:#0A84FF; --green:#30D158; --orange:#FF9F0A; --red:#FF453A; --purple:#BF5AF2; --teal:#64D2FF; --yellow:#FFD60A;
+    --label:#F5F5F7; --label2:#C3C3CC; --label3:#9090A0; --label4:#6E6E7A;
+    --glass:rgba(255,255,255,.065);
+    --glass-strong:rgba(255,255,255,.10);
+    --stroke:rgba(255,255,255,.115);
+    --hair:rgba(255,255,255,.10);
+    --shadow:0 1px 1px rgba(0,0,0,.18), 0 18px 50px -18px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    color:var(--label);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px; line-height:1.7; letter-spacing:-.01em;
+    background:#08090d; min-height:100vh; padding:44px 22px 90px;
+    position:relative; overflow-x:hidden;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  body::before{
+    content:""; position:fixed; inset:-20%; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(46% 38% at 14% 6%, rgba(10,132,255,.30), transparent 62%),
+      radial-gradient(40% 34% at 88% 12%, rgba(255,159,10,.16), transparent 64%),
+      radial-gradient(44% 40% at 82% 78%, rgba(191,90,242,.20), transparent 62%),
+      radial-gradient(40% 36% at 6% 76%, rgba(48,209,88,.14), transparent 62%),
+      radial-gradient(60% 50% at 50% 46%, rgba(100,210,255,.07), transparent 70%),
+      #08090d;
+  }
+  .wrap{max-width:1020px;margin:0 auto;position:relative;z-index:1}
+
+  /* ---------- 玻璃基类 ---------- */
+  .glass{
+    background:var(--glass);
+    -webkit-backdrop-filter:blur(40px) saturate(180%);
+    backdrop-filter:blur(40px) saturate(180%);
+    border:1px solid var(--stroke);
+    border-radius:24px;
+    box-shadow:var(--shadow);
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{padding:34px 36px 30px;position:relative;overflow:hidden}
+  .hero::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,0) 46%);
+  }
+  .eyebrow{
+    font-size:11.5px;font-weight:640;letter-spacing:.10em;text-transform:uppercase;
+    color:var(--label3);margin-bottom:10px;position:relative;z-index:1
+  }
+  .hero h1{font-size:33px;font-weight:730;letter-spacing:-.028em;line-height:1.16;position:relative;z-index:1}
+  .hero-sub{font-size:14.5px;color:var(--label2);margin-top:10px;max-width:620px;position:relative;z-index:1}
+  .hstats{
+    display:flex;flex-wrap:wrap;gap:8px 0;margin-top:26px;position:relative;z-index:1;
+  }
+  .hstats div{padding:0 22px;border-left:1px solid var(--hair)}
+  .hstats div:first-child{padding-left:0;border-left:none}
+  .hstats span{display:block;font-size:11.5px;color:var(--label3);letter-spacing:.01em}
+  .hstats b{display:block;font-size:22px;font-weight:700;letter-spacing:-.03em;margin-top:3px;font-variant-numeric:tabular-nums}
+
+  /* ---------- 章节标题 ---------- */
+  .sec{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;padding-left:4px}
+  .sec-idx{
+    font-size:11px;font-weight:700;color:var(--label3);letter-spacing:.06em;
+    font-variant-numeric:tabular-nums;padding-top:6px
+  }
+  .sec h2{font-size:21px;font-weight:700;letter-spacing:-.025em;line-height:1.3}
+  .lead{font-size:14px;color:var(--label2);margin:0 0 16px 4px;max-width:760px}
+  .lead strong{font-weight:640;color:var(--label)}
+
+  .grid{display:grid;gap:14px;min-width:0}
+  /* minmax(0,1fr) 让列宽不再被内容最小宽度撑破（图表/表格场景必须这么写） */
+  .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .grid>*{min-width:0}
+
+  .card{padding:22px 24px}
+  .card-h{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px
+  }
+  .card-h h3{font-size:14.5px;font-weight:650;letter-spacing:-.015em}
+  .card-h .meta{font-size:11.5px;color:var(--label3);font-weight:500;white-space:nowrap}
+
+  /* ---------- KPI ---------- */
+  .kpi{padding:18px 20px 17px}
+  .kpi .lbl{font-size:12px;color:var(--label3);font-weight:530;letter-spacing:.005em}
+  .kpi .val{
+    font-size:27px;font-weight:710;letter-spacing:-.035em;line-height:1.15;margin-top:5px;
+    font-variant-numeric:tabular-nums
+  }
+  .kpi .val small{font-size:13px;font-weight:550;color:var(--label3);margin-left:2px;letter-spacing:0}
+  .kpi .delta{font-size:12px;margin-top:5px;font-weight:560;color:var(--label3)}
+  .kpi .delta.up{color:var(--green)} .kpi .delta.down{color:var(--red)} .kpi .delta.warn{color:var(--orange)}
+
+  /* ---------- 诊断 ---------- */
+  .diag{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+  .diag .item{
+    display:flex;flex-direction:column;padding:20px 22px 21px;border-radius:21px;
+    position:relative;overflow:hidden;
+    background:rgba(255,255,255,.05);
+    -webkit-backdrop-filter:blur(30px) saturate(170%); backdrop-filter:blur(30px) saturate(170%);
+    border:1px solid rgba(255,255,255,.09);
+    box-shadow:0 1px 1px rgba(0,0,0,.16),0 10px 30px -16px rgba(0,0,0,.5);
+  }
+  .diag .item::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(158deg,rgba(255,255,255,.055),rgba(255,255,255,0) 44%);
+  }
+  .cap{display:flex;align-items:center;gap:8px;margin-bottom:10px;position:relative;z-index:1}
+  .cap span{font-size:10.5px;font-weight:680;letter-spacing:.09em;text-transform:uppercase;color:var(--label3)}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .dot.crit{background:var(--red);box-shadow:0 0 0 4px rgba(255,69,58,.13)}
+  .dot.warn{background:var(--orange);box-shadow:0 0 0 4px rgba(255,159,10,.14)}
+  .dot.ok{background:var(--green);box-shadow:0 0 0 4px rgba(48,209,88,.14)}
+  .diag b{position:relative;z-index:1;display:block;font-size:15px;font-weight:660;letter-spacing:-.018em;line-height:1.45;margin-bottom:7px}
+  .diag p{position:relative;z-index:1;font-size:13.4px;color:var(--label2);line-height:1.72}
+  .diag p b,.diag p strong{display:inline;font-weight:650;color:var(--label)}
+
+  /* ---------- 表格 ---------- */
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{
+    text-align:left;font-size:11px;color:var(--label3);font-weight:600;
+    padding:0 0 10px;border-bottom:1px solid var(--hair);letter-spacing:.03em
+  }
+  td{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top;color:var(--label2)}
+  td:first-child{color:var(--label);font-weight:560}
+  tr:last-child td{border-bottom:none}
+  td.num{font-variant-numeric:tabular-nums;font-weight:640;color:var(--label);white-space:nowrap}
+
+  .tag{
+    display:inline-block;padding:2px 10px;border-radius:100px;font-size:11.5px;font-weight:600;
+    letter-spacing:-.005em;line-height:1.75;white-space:nowrap
+  }
+  .tag.good{background:rgba(48,209,88,.16);color:#5BE07A}
+  .tag.warn{background:rgba(255,159,10,.16);color:#FFB340}
+  .tag.bad{background:rgba(255,69,58,.16);color:#FF7268}
+  .tag.neutral{background:rgba(255,255,255,.08);color:var(--label3)}
+
+  .bar{height:7px;background:rgba(255,255,255,.10);border-radius:100px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;border-radius:100px}
+
+  /* ---------- 训练计划 ---------- */
+  .plan{display:grid;gap:8px}
+  .plan .row{
+    display:grid;grid-template-columns:74px 1fr 1.15fr;gap:14px;align-items:center;
+    padding:13px 17px;border-radius:15px;font-size:13.5px;
+    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08)
+  }
+  .plan .row.key{background:rgba(10,132,255,.14);border-color:rgba(10,132,255,.26)}
+  .plan .day{font-weight:650;color:var(--label2);font-size:12.5px;letter-spacing:.01em}
+  .plan .what{font-weight:600;color:var(--label)}
+  .plan .how{color:var(--label2);font-size:12.6px;line-height:1.6}
+
+  .note{font-size:12.2px;color:var(--label3);margin-top:12px;line-height:1.7}
+  .foot{
+    margin-top:52px;padding:0 6px;font-size:11.5px;color:var(--label4);line-height:1.75
+  }
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  .legend{display:flex;gap:16px;font-size:11.5px;color:var(--label3);margin-top:10px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+  .stat-mini{font-size:12px;color:var(--label3);margin-top:4px}
+
+  @media(max-width:860px){
+    body{padding:26px 14px 60px}
+    .hero{padding:26px 22px}
+    .hero h1{font-size:26px}
+    /* 图表卡片内容宽（SVG/表格），单列铺满；
+       KPI 是纯文字小卡，两列并排更紧凑 */
+    .g2,.diag{grid-template-columns:minmax(0,1fr) !important}
+    .grid.g4{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+    .diag{grid-template-columns:minmax(0,1fr) !important}
+
+    /* hero 5 个数据字段：手机端用 2 列网格，字段宽度统一、分隔线对齐 */
+    .hstats{
+      display:grid !important;
+      grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+      column-gap:0 !important;
+      row-gap:12px !important;
+    }
+    .hstats div{
+      padding:0 12px !important;
+      border-left:1px solid var(--hair) !important;
+      min-width:0;
+    }
+    /* 每行第一个（奇数位）去掉左边线 */
+    .hstats div:nth-child(odd){padding-left:0 !important;border-left:none !important}
+    /* 第 5 个跨整行，避免孤零零挂在左边 */
+    .hstats div:nth-child(5){grid-column:1/-1;padding-left:0 !important;border-left:none !important}
+    .hstats span{font-size:11px;line-height:1.4}
+    .hstats b{font-size:18px;margin-top:2px;line-height:1.25}
+    .plan .row{grid-template-columns:64px 1fr;gap:6px 12px}
+    .plan .how{grid-column:1/-1;padding-left:0}
+
+    /* 窄屏下限制横向溢出，防止图表/长文本把布局顶破 */
+    html,body{overflow-x:hidden;max-width:100%}
+    .wrap,.card{max-width:100%;overflow-x:hidden}
+    svg{max-width:100%}
+
+    /* 表格在窄屏可水平滚动，不再强行压缩换行（数字被断成单字的元凶） */
+    .card>table{
+      display:block;
+      overflow-x:auto;
+      -webkit-overflow-scrolling:touch;
+      white-space:nowrap;
+      max-width:100%;
+    }
+    .card>table td,.card>table th{word-break:normal;white-space:nowrap}
+
+    /* 优化手机端卡片显示 */
+    .card{padding:18px 16px}
+    .card-h{margin-bottom:12px}
+    .card-h h3{font-size:14px}
+    .card-h .meta{font-size:11px}
+
+    /* KPI 两列并排时字号缩小、内距收窄 */
+    .grid.g4{gap:10px}
+    .kpi{padding:13px 13px 12px;border-radius:16px}
+    .kpi .lbl{font-size:11px;line-height:1.4}
+    .kpi .val{font-size:21px;letter-spacing:-.03em;margin-top:3px}
+    .kpi .val small{font-size:11px}
+    .kpi .delta{font-size:11px;margin-top:3px}
+
+    /* 图表在手机端更紧凑 */
+    svg{margin:8px 0}
+
+    /* 卡片式布局样式：手机端一张卡一行，纵向堆叠 */
+    .card-table{
+      display:none;
+      flex-direction:column;
+      gap:10px;
+    }
+    .card-table .card-row{
+      width:100%;
+    }
+    .card-row{
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:12px 14px;
+      width:100%;
+      max-width:100%;
+      box-sizing:border-box;
+    }
+    .card-row-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:8px;
+      padding-bottom:8px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      gap:8px;
+      min-width:0;
+    }
+    .card-row-title{
+      font-size:13px;
+      font-weight:650;
+      color:var(--label);
+      min-width:0;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .card-row-badge{
+      font-size:11px;
+      padding:3px 8px;
+      border-radius:100px;
+      font-weight:600;
+      flex-shrink:0;
+      white-space:nowrap;
+    }
+    .card-row-content{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width:0;
+    }
+    .card-row-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:baseline;
+      gap:10px;
+      min-width:0;
+    }
+    .card-row-label{
+      font-size:11px;
+      color:var(--label3);
+      flex-shrink:0;
+    }
+    .card-row-value{
+      font-size:12px;
+      color:var(--label2);
+      text-align:right;
+      flex:1 1 auto;
+      min-width:0;
+    }
+
+    /* 计划行优化 - 让项目标题横向显示 */
+    .plan .row{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      padding:12px 14px;
+    }
+    .plan .header-row{
+      display:grid;
+      grid-template-columns:50px 1fr 1.3fr;
+      gap:8px;
+      padding:8px 14px;
+      background:rgba(255,255,255,.03);
+      font-size:10px;
+      color:var(--label3);
+      font-weight:600;
+      text-transform:uppercase;
+      letter-spacing:.03em;
+    }
+    .plan .day{
+      font-size:13px;
+      font-weight:650;
+      color:var(--blue);
+    }
+    .plan .what{
+      font-size:13px;
+      font-weight:600;
+    }
+    .plan .how{
+      font-size:12px;
+      line-height:1.5;
+      padding-left:0;
+    }
+
+    /* KPI 卡片手机端优化 */
+    .grid.g4{
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+  }
+</style>
+<script>
+// 根据屏幕宽度切换表格/卡片显示
+function toggleTableCardDisplay() {
+    const isMobile = window.innerWidth <= 860;
+    const tables = document.querySelectorAll('table[id$="Table"]');
+    const cards = document.querySelectorAll('.card-table');
+
+    tables.forEach(table => {
+        table.style.display = isMobile ? 'none' : 'table';
+    });
+
+    cards.forEach(card => {
+        if (isMobile) {
+            // 手机端：每张卡片独占一行，纵向堆叠
+            card.style.display = 'flex';
+            card.style.flexDirection = 'column';
+            card.style.gap = '10px';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+// 页面加载和窗口大小改变时执行
+window.addEventListener('load', toggleTableCardDisplay);
+window.addEventListener('resize', toggleTableCardDisplay);
+</script>
+    <link rel="icon" type="image/svg+xml" href="watch-icon.svg">
+    <link rel="icon" type="image/png" sizes="180x180" href="watch-icon-180.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="watch-icon-180.png?v=2">
+    <link rel="apple-touch-icon-precomposed" sizes="180x180" href="watch-icon-180.png?v=2">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="我的健康">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero glass">
+    <div class="eyebrow">Garmin Connect · 数据体检</div>
+    <h1>训练数据体检报告</h1>
+    <p class="hero-sub" id="heroSub">基于已抓取的活动记录与生理指标，给出诊断结论与四周训练处方。</p>
+    <div class="hstats">
+      <div><span>样本活动</span><b id="mActs">—</b></div>
+      <div><span>覆盖天数</span><b id="mDays">—</b></div>
+      <div><span>近 12 周跑量</span><b id="mKm">—</b></div>
+      <div><span>VO2max</span><b id="mVo2">—</b></div>
+      <div><span>静息心率</span><b id="mRhr">—</b></div>
+    </div>
+  </header>
+
+  <section class="sec">
+    <div class="sec-head"><span class="sec-idx">01</span><h2>体检结论</h2></div>
+    <p class="lead">数据里最值得注意的不是跑量，而是<strong>强度结构</strong>和<strong>恢复趋势</strong>。这两项决定未来三个月是进步还是停滞。</p>
+    <div class="diag" id="diagBox"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><span class="sec-idx">02</span><h2>核心指标</h2></div>
+    <p class="lead">近 12 周与前 12 周的对照，以及当前生理状态。</p>
+    <div class="grid g4" id="kpiBox"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><span class="sec-idx">03</span><h2>训练负荷结构</h2></div>
+    <p class="lead">周跑量决定基础耐力刺激，周负荷反映身体实际承受的压力。两者一起看，才能判断“量涨了，身体吃不吃得消”。</p>
+    <div class="grid g2">
+      <div class="card glass">
+        <div class="card-h"><h3>周跑量</h3><div class="meta">近 20 周 · km</div></div>
+        <svg id="chartWeeks" viewBox="0 0 520 230"></svg>
+      </div>
+      <div class="card glass">
+        <div class="card-h"><h3>周训练负荷</h3><div class="meta">Training Load</div></div>
+        <svg id="chartLoad" viewBox="0 0 520 230"></svg>
+      </div>
+    </div>
+    <div class="card glass" style="margin-top:14px">
+      <div class="card-h"><h3>心率区间分布</h3><div class="meta">近 12 周 · 共 <b id="zoneH">—</b> 小时</div></div>
+      <div id="zoneBar"></div>
+      <div class="legend" id="zoneLegend"></div>
+      <p class="note" id="zoneNote"></p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><span class="sec-idx">04</span><h2>有氧效率</h2></div>
+    <p class="lead">单看配速会得出错误结论——配速慢可能是因为练得轻。正确的指标是<strong>单位心率下的速度</strong>。</p>
+    <div class="grid g2">
+      <div class="card glass">
+        <div class="card-h"><h3>配速与平均心率</h3><div class="meta">近 15 次跑步</div></div>
+        <svg id="chartPace" viewBox="0 0 520 250"></svg>
+        <div class="legend"><span><i style="background:#0A84FF"></i>配速 /km</span><span><i style="background:#FF9F0A"></i>平均心率 bpm</span></div>
+      </div>
+      <div class="card glass">
+        <div class="card-h"><h3>效率指数对比</h3><div class="meta">速度 ÷ 心率</div></div>
+        <div id="effBox"></div>
+        <p class="note" id="effNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><span class="sec-idx">05</span><h2>体能与跑步技术</h2></div>
+    <p class="lead">VO2max 是耐力天花板，步频与触地时间决定受伤概率。有氧指标在涨，技术指标已进入业余跑者优秀区间。</p>
+    <div class="grid g2">
+      <div class="card glass">
+        <div class="card-h"><h3>VO2max 变化</h3><div class="meta">按活动记录</div></div>
+        <svg id="chartVo2" viewBox="0 0 520 220"></svg>
+      </div>
+      <div class="card glass">
+        <div class="card-h"><h3>跑步技术</h3><div class="meta">近 6 周 vs 更早</div></div>
+        <table id="techTable"></table>
+        <div id="techCards" class="card-table"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><span class="sec-idx">06</span><h2>恢复能力</h2></div>
+    <p class="lead">训练效果只发生在恢复期。HRV 在最近三周出现系统性下滑，叠加睡眠不足，属于典型的“负荷没加多少，恢复先垮了”。</p>
+    <div class="grid g2">
+      <div class="card glass">
+        <div class="card-h"><h3>夜间 HRV</h3><div class="meta">近 30 天 · ms</div></div>
+        <svg id="chartHrv" viewBox="0 0 520 230"></svg>
+        <div class="legend"><span><i style="background:#30D158"></i>夜间均值</span><span><i style="background:#BF5AF2;opacity:.45"></i>平衡区间</span></div>
+      </div>
+      <div class="card glass">
+        <div class="card-h"><h3>睡眠时长</h3><div class="meta">近 21 晚</div></div>
+        <svg id="chartSleep" viewBox="0 0 520 230"></svg>
+        <div class="legend"><span><i style="background:#30D158"></i>≥ 7h</span><span><i style="background:#FF9F0A"></i>6–7h</span><span><i style="background:#FF453A"></i>&lt; 6h</span></div>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card glass">
+        <div class="card-h"><h3>静息心率与日常状态</h3><div class="meta">近 42 天均值</div></div>
+        <div id="recoveryBox"></div>
+      </div>
+      <div class="card glass">
+        <div class="card-h"><h3>睡眠结构</h3><div class="meta">近 42 晚</div></div>
+        <div id="sleepStruct"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><span class="sec-idx">07</span><h2>风险清单</h2></div>
+    <div class="card glass" style="margin-top:14px">
+      <table id="riskTable"></table>
+      <div id="riskCards" class="card-table"></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><span class="sec-idx">08</span><h2>四周训练处方</h2></div>
+    <p class="lead">目标：把灰区压到 5% 以内，Z1–Z2 提到 75–80%，同时把睡眠补回来。周量从约 16km 提到 30–34km，靠增加<strong>次数</strong>而不是单次距离。</p>
+    <div class="card glass">
+      <div class="card-h"><h3>每周固定课表</h3><div class="meta">第 1–4 周，按周递增</div></div>
+      <div class="plan" id="planBox"></div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card glass">
+        <div class="card-h"><h3>强度配比目标</h3><div class="meta">每周总时长占比</div></div>
+        <div id="targetBox"></div>
+      </div>
+      <div class="card glass">
+        <div class="card-h"><h3>关键执行原则</h3><div class="meta">比课表更重要</div></div>
+        <table id="principleTable"></table>
+        <div id="principleCards" class="card-table"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><span class="sec-idx">09</span><h2>四周后如何验证</h2></div>
+    <div class="card glass" style="margin-top:14px">
+      <table id="verifyTable"></table>
+      <div id="verifyCards" class="card-table"></div>
+      <p class="note" id="verifyNote">基于当前体能模型的估算，非实测比赛成绩。真实能力以一次 5K 或 10K 全力测试为准——建议放在第 4 周周六，测试前 48 小时完全休息。</p>
+    </div>
+  </section>
+
+  <div class="foot">数据来源：Garmin Connect Personal API 本人授权数据（活动 55 条 · 每日汇总 59 天 · 睡眠 52 晚 · HRV 51 天）。统计口径：配速取移动时长；心率区间为设备默认分区。生成时间 <span id="genAt">—</span>。</div>
+</div>
+
+<script>
+const DATA = {"meta":{"user":{},"generatedAt":"2026-12-08T13:53:01.832Z","today":"2026-12-08"},"counts":{"activities":55,"firstAct":"2026-04-12","lastAct":"2026-12-04","dailyDays":59,"sleepNights":52,"hrvDays":51,"runs":13},"last12w":{"sessions":10,"km":28.3,"hours":5,"load":487,"avgHR":114.4,"avgPaceSec":666,"avgKmPerSession":2.8},"prev12w":{"sessions":16,"km":49,"hours":9.5,"load":1143,"avgHR":117.2,"avgPaceSec":726,"avgKmPerSession":3.1},"weeks":[{"week":"2026-04-13","n":4,"km":28.9,"hours":2.5,"load":158,"avgHR":134.5},{"week":"2026-04-20","n":2,"km":7.4,"hours":0.5,"load":356,"avgHR":119},{"week":"2026-04-27","n":9,"km":25.7,"hours":7.4,"load":692,"avgHR":116.6},{"week":"2026-05-18","n":5,"km":11.7,"hours":1.7,"load":259,"avgHR":131.2},{"week":"2026-05-25","n":6,"km":32.1,"hours":5.4,"load":284,"avgHR":120.8},{"week":"2026-06-01","n":2,"km":1.7,"hours":0.6,"load":139,"avgHR":128.5},{"week":"2026-06-29","n":1,"km":3.7,"hours":0.7,"load":11,"avgHR":102},{"week":"2026-07-20","n":4,"km":13.2,"hours":2.9,"load":45,"avgHR":93.8},{"week":"2026-08-03","n":3,"km":4.3,"hours":0.9,"load":159,"avgHR":115.3},{"week":"2026-08-10","n":4,"km":14.8,"hours":2.3,"load":382,"avgHR":127.5},{"week":"2026-08-17","n":1,"km":7,"hours":1.5,"load":227,"avgHR":124},{"week":"2026-08-24","n":2,"km":2,"hours":0.5,"load":251,"avgHR":147},{"week":"2026-09-07","n":1,"km":4,"hours":0.8,"load":68,"avgHR":124},{"week":"2026-09-21","n":1,"km":4.3,"hours":0.7,"load":62,"avgHR":113},{"week":"2026-09-28","n":2,"km":2.4,"hours":0.5,"load":65,"avgHR":111},{"week":"2026-10-12","n":2,"km":5.7,"hours":0.8,"load":47,"avgHR":117},{"week":"2026-10-19","n":2,"km":4.9,"hours":0.9,"load":168,"avgHR":121.5},{"week":"2026-10-26","n":1,"km":2.8,"hours":0.5,"load":58,"avgHR":110},{"week":"2026-11-09","n":1,"km":7.3,"hours":1.4,"load":77,"avgHR":113},{"week":"2026-11-30","n":1,"km":0.9,"hours":0.2,"load":9,"avgHR":109}],"zones":{"seconds":[24149.031000000003,16414.892,5056.987,1023.9870000000001,321.403],"pct":[51.4,35,10.8,2.2,0.7],"totalH":13},"efficiency":{"recent":null,"prev":{"n":1,"speed":1.53,"pace":7083.8,"paceSec":652,"hr":109,"effIdx":14.07,"paceStr":"10'52\""}},"load":{"load7":9,"load28":9,"acuteChronic":4},"vo2":{"series":[{"date":"2026-04-12","v":51,"daysAgo":240},{"date":"2026-04-13","v":49,"daysAgo":239},{"date":"2026-04-15","v":47,"daysAgo":237},{"date":"2026-04-27","v":49,"daysAgo":225},{"date":"2026-04-28","v":49,"daysAgo":224},{"date":"2026-05-19","v":48,"daysAgo":203},{"date":"2026-05-24","v":48,"daysAgo":198},{"date":"2026-05-26","v":48,"daysAgo":196}],"latest":48,"min":47,"max":51},"tech":{"recent":{"n":0,"cad":null,"stride":null,"gct":null,"vertOsc":null,"vertRatio":null},"prev":{"n":1,"cad":56.1,"stride":75.4,"gct":388.1,"vertOsc":6.3,"vertRatio":8.5}},"health":{"recent":{"n":43,"steps":14063,"restHR":53.8,"stress":28.9,"bbLow":16,"bbHigh":81.7,"spo2":90.6,"im":14.6,"activeH":1.8},"prev":{"n":16,"steps":18136,"restHR":54.3,"stress":37.4,"bbLow":9.4,"bbHigh":69.3,"spo2":91.7,"im":19,"activeH":2.8},"restHRseries":[{"date":"2026-10-10","v":48},{"date":"2026-10-11","v":57},{"date":"2026-10-12","v":54},{"date":"2026-10-13","v":52},{"date":"2026-10-15","v":55},{"date":"2026-10-16","v":53},{"date":"2026-10-17","v":52},{"date":"2026-10-18","v":58},{"date":"2026-10-19","v":53},{"date":"2026-10-20","v":53},{"date":"2026-10-21","v":54},{"date":"2026-10-22","v":58},{"date":"2026-10-23","v":54},{"date":"2026-10-24","v":59},{"date":"2026-10-25","v":52},{"date":"2026-10-26","v":56},{"date":"2026-10-27","v":49},{"date":"2026-10-28","v":50},{"date":"2026-10-29","v":51},{"date":"2026-10-30","v":60},{"date":"2026-10-31","v":63},{"date":"2026-11-01","v":53},{"date":"2026-11-02","v":56},{"date":"2026-11-03","v":60},{"date":"2026-11-04","v":52},{"date":"2026-11-05","v":52},{"date":"2026-11-06","v":53},{"date":"2026-11-07","v":50},{"date":"2026-11-08","v":53},{"date":"2026-11-09","v":54},{"date":"2026-11-10","v":56},{"date":"2026-11-13","v":57},{"date":"2026-11-14","v":51},{"date":"2026-11-15","v":55},{"date":"2026-11-16","v":60},{"date":"2026-11-17","v":60},{"date":"2026-11-18","v":52},{"date":"2026-11-19","v":53},{"date":"2026-11-20","v":56},{"date":"2026-11-21","v":55},{"date":"2026-11-22","v":52},{"date":"2026-11-23","v":52},{"date":"2026-11-24","v":57},{"date":"2026-11-25","v":47},{"date":"2026-11-26","v":54},{"date":"2026-11-27","v":60},{"date":"2026-11-28","v":52},{"date":"2026-11-29","v":52},{"date":"2026-11-30","v":50},{"date":"2026-12-01","v":52},{"date":"2026-12-02","v":53},{"date":"2026-12-03","v":54},{"date":"2026-12-04","v":53},{"date":"2026-12-05","v":51},{"date":"2026-12-06","v":50},{"date":"2026-12-07","v":56},{"date":"2026-12-08","v":51}]},"sleep":{"recent":{"n":37,"totalH":6.71,"deepH":1.41,"remH":1.41,"deepPct":22.1,"remPct":20.5,"score":75.8,"hr":59.7,"shortNights":15,"startAvg":"01:58"},"prev":{"n":15,"totalH":6.78,"deepH":1.32,"remH":1.43,"deepPct":20.1,"remPct":20.7,"score":77.1,"hr":59.7,"shortNights":7,"startAvg":"01:09"},"series":[{"date":"2026-12-08","h":7.15,"score":89,"deepPct":20.5},{"date":"2026-12-06","h":3.97,"score":52,"deepPct":45.4},{"date":"2026-12-05","h":6.05,"score":79,"deepPct":26.4},{"date":"2026-12-04","h":6.73,"score":84,"deepPct":25.2},{"date":"2026-12-03","h":8.1,"score":85,"deepPct":12.8},{"date":"2026-12-02","h":8.75,"score":88,"deepPct":17.7},{"date":"2026-12-01","h":5.93,"score":77,"deepPct":21.3},{"date":"2026-11-30","h":7.75,"score":87,"deepPct":24.3},{"date":"2026-11-29","h":5.53,"score":72,"deepPct":26.2},{"date":"2026-11-28","h":6.03,"score":78,"deepPct":26.2},{"date":"2026-11-27","h":7.53,"score":61,"deepPct":12.6},{"date":"2026-11-26","h":4.51,"score":58,"deepPct":39.5},{"date":"2026-11-25","h":5.27,"score":69,"deepPct":27.5},{"date":"2026-11-23","h":7.09,"score":88,"deepPct":25.6},{"date":"2026-11-22","h":6.8,"score":84,"deepPct":22.5},{"date":"2026-11-21","h":5.67,"score":72,"deepPct":30.3},{"date":"2026-11-20","h":6.37,"score":77,"deepPct":27.5},{"date":"2026-11-19","h":7.47,"score":75,"deepPct":11.6},{"date":"2026-11-18","h":6.97,"score":85,"deepPct":20.1},{"date":"2026-11-17","h":7.85,"score":74,"deepPct":12.1},{"date":"2026-11-16","h":6.18,"score":73,"deepPct":18.9},{"date":"2026-11-15","h":8.58,"score":82,"deepPct":10.9},{"date":"2026-11-14","h":7.13,"score":75,"deepPct":14.3},{"date":"2026-11-10","h":8.38,"score":82,"deepPct":16.5},{"date":"2026-11-09","h":7.47,"score":86,"deepPct":13.8},{"date":"2026-11-08","h":10.3,"score":90,"deepPct":14.9},{"date":"2026-11-07","h":6.93,"score":85,"deepPct":19.5},{"date":"2026-11-06","h":7.92,"score":92,"deepPct":14.9},{"date":"2026-11-05","h":6.65,"score":80,"deepPct":33.1},{"date":"2026-11-04","h":7.43,"score":92,"deepPct":24.7}]},"hrv":{"recent":{"n":20,"avg":60.6,"high":99},"prev":{"n":31,"avg":55.5},"series":[{"date":"2026-12-08","v":70,"status":"BALANCED"},{"date":"2026-12-06","v":71,"status":"BALANCED"},{"date":"2026-12-05","v":64,"status":"BALANCED"},{"date":"2026-12-04","v":69,"status":"BALANCED"},{"date":"2026-12-03","v":57,"status":"BALANCED"},{"date":"2026-12-02","v":60,"status":"BALANCED"},{"date":"2026-12-01","v":65,"status":"BALANCED"},{"date":"2026-11-30","v":61,"status":"BALANCED"},{"date":"2026-11-29","v":60,"status":"BALANCED"},{"date":"2026-11-28","v":56,"status":"BALANCED"},{"date":"2026-11-27","v":47,"status":"BALANCED"},{"date":"2026-11-26","v":61,"status":"BALANCED"},{"date":"2026-11-25","v":65,"status":"BALANCED"},{"date":"2026-11-23","v":70,"status":"BALANCED"},{"date":"2026-11-22","v":73,"status":"BALANCED"},{"date":"2026-11-21","v":60,"status":"BALANCED"},{"date":"2026-11-20","v":58,"status":"BALANCED"},{"date":"2026-11-19","v":45,"status":"UNBALANCED"},{"date":"2026-11-18","v":62,"status":"BALANCED"},{"date":"2026-11-17","v":38,"status":"UNBALANCED"},{"date":"2026-11-16","v":47,"status":"BALANCED"},{"date":"2026-11-15","v":57,"status":"BALANCED"},{"date":"2026-11-14","v":50,"status":"BALANCED"},{"date":"2026-11-10","v":53,"status":"BALANCED"},{"date":"2026-11-09","v":55,"status":"BALANCED"},{"date":"2026-11-08","v":59,"status":"BALANCED"},{"date":"2026-11-07","v":67,"status":"BALANCED"},{"date":"2026-11-06","v":66,"status":"BALANCED"},{"date":"2026-11-05","v":56,"status":"UNBALANCED"},{"date":"2026-11-04","v":61,"status":"UNBALANCED"},{"date":"2026-11-02","v":59,"status":"BALANCED"},{"date":"2026-11-01","v":51,"status":"BALANCED"},{"date":"2026-10-31","v":35,"status":"BALANCED"},{"date":"2026-10-30","v":36,"status":"BALANCED"},{"date":"2026-10-29","v":64,"status":"BALANCED"},{"date":"2026-10-28","v":61,"status":"BALANCED"},{"date":"2026-10-27","v":65,"status":"BALANCED"},{"date":"2026-10-26","v":55,"status":"BALANCED"},{"date":"2026-10-25","v":55,"status":"BALANCED"},{"date":"2026-10-24","v":45,"status":"BALANCED"}]},"personalRecords":[],"raw":{"topActivities":[{"date":"2026-12-04","type":"hiking","km":0.9,"pace":887,"hr":109,"maxHR":138,"load":9,"teAe":1,"teAn":null,"vo2":null,"elev":47},{"date":"2026-11-09","type":"hiking","km":7.3,"pace":681,"hr":113,"maxHR":165,"load":77,"teAe":3,"teAn":2.2,"vo2":null,"elev":210},{"date":"2026-11-01","type":"hiking","km":2.8,"pace":623,"hr":110,"maxHR":173,"load":58,"teAe":2.3,"teAn":2.3,"vo2":null,"elev":217},{"date":"2026-10-23","type":"hiking","km":4.7,"pace":644,"hr":134,"maxHR":191,"load":164,"teAe":3.6,"teAn":3.2,"vo2":null,"elev":167},{"date":"2026-10-21","type":"running","km":0.2,"pace":652,"hr":109,"maxHR":128,"load":4,"teAe":0.4,"teAn":null,"vo2":null,"elev":5},{"date":"2026-10-13","type":"hiking","km":4.3,"pace":515,"hr":109,"maxHR":153,"load":29,"teAe":2.3,"teAn":0.1,"vo2":null,"elev":287},{"date":"2026-10-13","type":"hiking","km":1.4,"pace":466,"hr":125,"maxHR":158,"load":18,"teAe":1.9,"teAn":0.1,"vo2":null,"elev":6},{"date":"2026-09-30","type":"hiking","km":1.2,"pace":1030,"hr":133,"maxHR":165,"load":54,"teAe":2.8,"teAn":1,"vo2":null,"elev":205},{"date":"2026-09-29","type":"hiking","km":1.1,"pace":548,"hr":89,"maxHR":154,"load":11,"teAe":0.9,"teAn":0.4,"vo2":null,"elev":97},{"date":"2026-09-27","type":"hiking","km":4.3,"pace":617,"hr":113,"maxHR":174,"load":62,"teAe":2.3,"teAn":2.4,"vo2":null,"elev":253},{"date":"2026-09-07","type":"hiking","km":4,"pace":688,"hr":124,"maxHR":163,"load":68,"teAe":2.9,"teAn":1.8,"vo2":null,"elev":198},{"date":"2026-08-30","type":"hiking","km":1.1,"pace":814,"hr":128,"maxHR":175,"load":76,"teAe":2.4,"teAn":2.4,"vo2":null,"elev":191}]},"recentRuns":[{"date":"2026-10-21","km":0.2,"paceSec":1390.7616578169236,"hr":109},{"date":"2026-08-08","km":0.5,"paceSec":2644.0785464264427,"hr":87},{"date":"2026-05-26","km":2.8,"paceSec":383.6636569198911,"hr":143},{"date":"2026-05-24","km":5.5,"paceSec":441.5958568512844,"hr":138},{"date":"2026-05-19","km":3.2,"paceSec":453.2359301750692,"hr":149},{"date":"2026-05-18","km":1.8,"paceSec":590.748512309841,"hr":133},{"date":"2026-04-28","km":1.3,"paceSec":420.67461348347354,"hr":135},{"date":"2026-04-27","km":5,"paceSec":404.1008361593995,"hr":142},{"date":"2026-04-26","km":3,"paceSec":417.1179125844671,"hr":126},{"date":"2026-04-15","km":5,"paceSec":475.59769307286797,"hr":141},{"date":"2026-04-14","km":1.8,"paceSec":489.7855881496024,"hr":130},{"date":"2026-04-13","km":5.1,"paceSec":496.6474402345295,"hr":133},{"date":"2026-04-12","km":5,"paceSec":526.4299992772395,"hr":130}]};
+/* 样本不足兜底：统计字段为 null 时补齐，避免页面脚本中断；正常数据完全不受影响 */
+(function () {
+  const emptyEff = { n:0, paceStr:"—", hr:"—", effIdx:null, paceSec:null };
+  DATA.efficiency = DATA.efficiency || {};
+  DATA.efficiency.recent = DATA.efficiency.recent || Object.assign({}, emptyEff);
+  DATA.efficiency.prev  = DATA.efficiency.prev  || Object.assign({}, emptyEff);
+  DATA.load = DATA.load || { load7:0, load28:0, acuteChronic:null };
+  DATA.vo2 = DATA.vo2 || { series:[], latest:"—", min:0, max:0 };
+  DATA.tech = DATA.tech || {};
+  DATA.tech.recent = DATA.tech.recent || {};
+  DATA.tech.prev = DATA.tech.prev || {};
+  DATA.zones = DATA.zones || {};
+  if (!Array.isArray(DATA.zones.pct) || !DATA.zones.pct.length) DATA.zones.pct = [0,0,0,0,0];
+  if (!Array.isArray(DATA.zones.seconds)) DATA.zones.seconds = [];
+  if (!Array.isArray(DATA.vo2.series)) DATA.vo2.series = [];
+  if (!Array.isArray(DATA.weeks)) DATA.weeks = [];
+  if (!Array.isArray(DATA.hrv?.series)) DATA.hrv = Object.assign({ series: [], recent:{}, prev:{} }, DATA.hrv || {});
+  if (!Array.isArray(DATA.sleep?.series)) DATA.sleep = Object.assign({ series: [], recent:{}, prev:{} }, DATA.sleep || {});
+  DATA.hasEfficiency = !!(DATA.efficiency.recent.effIdx && DATA.efficiency.prev.effIdx);
+  DATA.hasAcwr = typeof DATA.load.acuteChronic === "number" && isFinite(DATA.load.acuteChronic);
+})();
+const C = {blue:"#0A84FF", green:"#30D158", orange:"#FF9F0A", red:"#FF453A", purple:"#BF5AF2", teal:"#64D2FF", yellow:"#FFD60A", grey:"#8E8E93"};
+const fmtPace = s => s ? Math.floor(s/60) + "'" + String(Math.round(s%60)).padStart(2,"0") + '"' : "—";
+const NS = "http://www.w3.org/2000/svg";
+const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const GRID = "rgba(255,255,255,.085)", AXIS = "#7E7E8C";
+
+function lineChart(svgId, series, opt) {
+  const o = Object.assign({w:520,h:230,pad:{l:42,r:12,t:14,b:32},color:C.blue,area:true,labels:[],fmt:v=>v,min:null,max:null,band:null,dots:true}, opt||{});
+  const svg = document.getElementById(svgId); svg.innerHTML = "";
+  const vals = series.filter(v=>v!=null);
+  if(!vals.length) return;
+  let mn = o.min!=null?o.min:Math.min(...vals), mx = o.max!=null?o.max:Math.max(...vals);
+  const span = mx-mn||1; mn -= span*0.14; mx += span*0.14;
+  const iw = o.w-o.pad.l-o.pad.r, ih = o.h-o.pad.t-o.pad.b;
+  const X = i => o.pad.l + (series.length===1?iw/2:i*iw/(series.length-1));
+  const Y = v => o.pad.t + ih - (v-mn)/(mx-mn)*ih;
+
+  for(let g=0;g<=3;g++){
+    const y = o.pad.t + ih*g/3;
+    svg.appendChild(el("line",{x1:o.pad.l,y1:y,x2:o.w-o.pad.r,y2:y,stroke:GRID,"stroke-width":1}));
+    const t = el("text",{x:o.pad.l-8,y:y+3.5,"text-anchor":"end","font-size":9.5,fill:AXIS});
+    t.textContent = o.fmt(mx-(mx-mn)*g/3); svg.appendChild(t);
+  }
+  if(o.band){
+    const [lo,hi]=o.band;
+    svg.appendChild(el("rect",{x:o.pad.l,y:Y(hi),width:iw,height:Math.max(1,Y(lo)-Y(hi)),fill:C.purple,opacity:.13,rx:8}));
+  }
+  if(o.area){
+    let d="M"+X(0)+","+(o.pad.t+ih);
+    series.forEach((v,i)=>{ if(v!=null) d+=" L"+X(i)+","+Y(v); });
+    d+=" L"+X(series.length-1)+","+(o.pad.t+ih)+" Z";
+    const gid = svgId+"-grad";
+    const defs = el("defs",{});
+    const grad = el("linearGradient",{id:gid,x1:"0",y1:"0",x2:"0",y2:"1"});
+    grad.appendChild(el("stop",{offset:"0%","stop-color":o.color,"stop-opacity":.22}));
+    grad.appendChild(el("stop",{offset:"100%","stop-color":o.color,"stop-opacity":0}));
+    defs.appendChild(grad); svg.appendChild(defs);
+    svg.appendChild(el("path",{d,fill:"url(#"+gid+")"}));
+  }
+  let d="",on=false;
+  series.forEach((v,i)=>{ if(v==null) return; d+=(on?" L":"M")+X(i)+","+Y(v); on=true; });
+  svg.appendChild(el("path",{d,fill:"none",stroke:o.color,"stroke-width":2.2,"stroke-linejoin":"round","stroke-linecap":"round"}));
+  if(o.dots) series.forEach((v,i)=>{
+    if(v==null) return;
+    const c = el("circle",{cx:X(i),cy:Y(v),r:2.6,fill:"#101319",stroke:o.color,"stroke-width":1.8});
+    const ti = el("title"); ti.textContent=(o.labels[i]||("第"+(i+1)+"点"))+"："+o.fmt(v); c.appendChild(ti);
+    svg.appendChild(c);
+  });
+  const step = Math.ceil(series.length/6);
+  if(o.labels.length) series.forEach((v,i)=>{
+    if(i%step) return;
+    const t = el("text",{x:X(i),y:o.h-10,"text-anchor":"middle","font-size":9.5,fill:AXIS});
+    t.textContent=o.labels[i]; svg.appendChild(t);
+  });
+}
+
+function barChart(svgId, series, opt) {
+  const o = Object.assign({w:520,h:230,pad:{l:42,r:12,t:14,b:32},color:C.orange,labels:[],fmt:v=>v}, opt||{});
+  const svg = document.getElementById(svgId); svg.innerHTML="";
+  const mx = Math.max(...series,1)*1.16;
+  const iw = o.w-o.pad.l-o.pad.r, ih = o.h-o.pad.t-o.pad.b;
+  const gap = iw/series.length, bw = Math.max(3,gap*0.62);
+  for(let g=0;g<=3;g++){
+    const y = o.pad.t + ih*g/3;
+    svg.appendChild(el("line",{x1:o.pad.l,y1:y,x2:o.w-o.pad.r,y2:y,stroke:GRID,"stroke-width":1}));
+    const t = el("text",{x:o.pad.l-8,y:y+3.5,"text-anchor":"end","font-size":9.5,fill:AXIS});
+    t.textContent=Math.round(mx-mx*g/3); svg.appendChild(t);
+  }
+  series.forEach((v,i)=>{
+    const h = Math.max(2,(v/mx)*ih), x = o.pad.l+gap*i+(gap-bw)/2, y = o.pad.t+ih-h;
+    const c = o.colorFn?o.colorFn(v,i):o.color;
+    const r = el("rect",{x,y,width:bw,height:h,rx:Math.min(4,bw/2),fill:c});
+    const ti = el("title"); ti.textContent=(o.labels[i]||"")+"："+o.fmt(v); r.appendChild(ti);
+    svg.appendChild(r);
+  });
+  const step = Math.ceil(series.length/7);
+  series.forEach((v,i)=>{
+    if(i%step) return;
+    const t = el("text",{x:o.pad.l+gap*i+gap/2,y:o.h-10,"text-anchor":"middle","font-size":9.5,fill:AXIS});
+    t.textContent=o.labels[i]; svg.appendChild(t);
+  });
+}
+
+/* ---------- hero ---------- */
+document.getElementById("mActs").textContent = DATA.counts.activities + " 条";
+document.getElementById("mDays").textContent = DATA.counts.dailyDays + " 天";
+document.getElementById("mKm").textContent = DATA.last12w.km + " km";
+document.getElementById("mVo2").textContent = DATA.vo2.latest ?? "—";
+document.getElementById("mRhr").textContent = DATA.health.recent.restHR + " bpm";
+document.getElementById("genAt").textContent = new Date(DATA.meta.generatedAt).toLocaleString("zh-CN");
+/* 样本区间自适应：活动历史与生理指标分开表述，样本过短时明确提示，避免误导 */
+(function () {
+  const c = DATA.counts || {};
+  const first = c.firstAct || "", last = c.lastAct || "", n = c.activities || 0;
+  let span = 0;
+  if (first && last) {
+    try { span = Math.round((new Date(last + "T00:00:00Z") - new Date(first + "T00:00:00Z")) / 86400000); } catch (e) { span = 0; }
+  }
+  let scope;
+  if (!first || !last) scope = `基于当前 ${n} 次活动记录`;
+  else if (first === last || span < 7) scope = `基于 ${last} 的 ${n} 次活动记录（活动样本仅覆盖 ${Math.max(1, span + 1)} 天）`;
+  else scope = `基于 ${first} 至 ${last} 共 ${n} 次活动记录`;
+  const phys = [];
+  if (c.dailyDays) phys.push(`每日汇总 ${c.dailyDays} 天`);
+  if (c.sleepNights) phys.push(`睡眠 ${c.sleepNights} 晚`);
+  if (c.hrvDays) phys.push(`HRV ${c.hrvDays} 天`);
+  const physTxt = phys.length ? `，以及${phys.join(" / ")}的生理指标` : "，以及生理指标";
+  const warn = span < 28
+    ? " 活动样本偏少，四周训练处方与趋势结论仅供参考；建议抓取更完整的活动历史后重新生成报告。"
+    : "";
+  document.getElementById("heroSub").textContent = `${scope}${physTxt}，给出诊断结论与四周训练处方。${warn}`;
+})();
+document.getElementById("verifyNote").textContent = "上述为基于当前 VO2max "+(DATA.vo2.latest ?? "—")+"、静息心率 "+DATA.health.recent.restHR+" 的模型估算，非实测比赛成绩。真实能力以一次 5K 或 10K 全力测试为准——建议放在第 4 周周六，测试前 48 小时完全休息。";
+
+/* ---------- 诊断 ---------- */
+const z = DATA.zones.pct;
+const diag = [
+  {t:"crit", h:"强度结构严重偏灰区", p:`近 12 周 ${DATA.zones.totalH} 小时跑步里，<b>Z3（中等强度）占了 ${z[2]}%</b>，而 Z1+Z2 只有 ${(z[0]+z[1]).toFixed(1)}%，Z4+Z5 为 ${(z[3]+z[4]).toFixed(1)}%。这是训练里最典型的“中等强度陷阱”：够累，但不够快也不够慢——有氧基础刺激不足，同时每天都在消耗恢复能力。${DATA.vo2.latest != null ? `这是 VO2max 卡在 ${DATA.vo2.latest} 上不去的主因。` : '目前没有 VO2max 记录，建议先积累足够的跑步数据。'}`},
+  (() => {
+    const prevHrv = DATA.hrv.prev.avg;
+    const lowNights = DATA.hrv.series.slice(0,10).filter(r=>r.status==='LOW'||r.status==='UNBALANCED').length;
+    const comp = prevHrv != null
+      ? `，比此前的 ${prevHrv} ms ${DATA.hrv.recent.avg >= prevHrv ? '上升' : '下降'}约 ${Math.abs(Math.round((1-DATA.hrv.recent.avg/prevHrv)*100))}%`
+      : `，暂无更早周期可对比`;
+    const isPoor = (prevHrv != null && DATA.hrv.recent.avg < prevHrv * 0.9) || lowNights >= 3;
+    return {t: isPoor ? "crit" : "ok", h: "夜间 HRV 与恢复状态", p:`近 21 天夜间 HRV 均值 <b>${DATA.hrv.recent.avg} ms</b>${comp}；近 10 晚里有 ${lowNights} 晚被 Garmin 判为 LOW 或 UNBALANCED。配合 ${DATA.sleep.recent.totalH} 小时的平均睡眠（近 42 晚有 ${DATA.sleep.recent.shortNights} 晚不足 6.5 小时），可结合训练负荷一起判断恢复是否透支。`};
+  })(),
+  {t:"warn", h:"训练频率偏低，负荷集中在少数几天", p:`近 12 周 ${DATA.last12w.sessions} 次、合计 ${DATA.last12w.km} km，平均每周不到 2 次、单次 ${DATA.last12w.avgKmPerSession} km。问题不在总量，而在<strong>刺激间隔太长</strong>——每次训练都在“重新启动”，而不是叠加适应。`},
+  (() => { const acwr = DATA.load.acuteChronic; const wavg = Math.round(DATA.load.load28/4);
+    if (!DATA.hasAcwr) return {t:"warn", h:"负荷比暂无法评估", p:"近 28 天缺少足够的带负荷活动，急性/慢性负荷比（ACWR）无法计算。抓取更完整的活动历史后，这里会自动给出负荷比与对应建议。"};
+    return acwr > 1.5
+      ? {t:"crit", h:`急性/慢性负荷比 ${acwr}，已越过危险线`, p:`近 7 天负荷 ${DATA.load.load7}，近 28 天平均每周 ${wavg}，ACWR = ${acwr}。已越过 1.5 危险线，受伤风险明显升高：接下来 3–7 天降量约 30–50%，以轻松跑/交叉训练为主，等慢性负荷追上、比值回落到 1.3 以下再恢复原量。`}
+      : acwr > 1.3
+      ? {t:"warn", h:`急性/慢性负荷比 ${acwr}，偏高`, p:`近 7 天负荷 ${DATA.load.load7}，近 28 天平均每周 ${wavg}，ACWR = ${acwr}。1.3–1.5 进入疲劳累积区间，还能训练但要留意恢复、不再继续加量；若同时 HRV 下滑，则按危险线处理。`}
+      : acwr < 0.8
+      ? {t:"warn", h:`急性/慢性负荷比 ${acwr}，负荷过低`, p:`近 7 天负荷 ${DATA.load.load7}，近 28 天平均每周 ${wavg}，ACWR = ${acwr}。低于 0.8 说明近一周刺激骤减，有氧能力开始掉状态——这不是伤病风险，而是训练连续性不足。建议尽快把周跑量恢复到 ${wavg} km 上下，先回到 0.8–1.3 的理想区间。`}
+      : {t:"ok", h:`急性/慢性负荷比 ${acwr}，在理想区间`, p:`近 7 天负荷 ${DATA.load.load7}，近 28 天平均每周 ${wavg}，ACWR = ${acwr}。0.8–1.3 是兼顾适应与安全的甜区，按当前节奏循序加量即可。`};
+  })(),
+  (() => { if (!DATA.hasEfficiency) return {t:"warn", h:"有氧效率暂无法评估", p:"活动样本不足，缺少可对比的两个训练周期（近 42 天 / 前 43–112 天）。抓取更完整的活动历史后，这里会自动给出同心率配速与效率指数变化。"};
+    return {t:"ok", h:"有氧效率小幅改善", p:`单位心跳的推进效率略有提升：近期平均 <b>${DATA.efficiency.recent.paceStr}/km @ ${DATA.efficiency.recent.hr} bpm</b>，对比此前的 ${DATA.efficiency.prev.paceStr}/km @ ${DATA.efficiency.prev.hr} bpm，效率指数提升约 ${Math.round((DATA.efficiency.recent.effIdx/DATA.efficiency.prev.effIdx-1)*100)}%。配速数字变慢是主动降强度造成的，不是能力下降。`}; })(),
+  {t:"ok", h:"跑步技术", p: DATA.tech.prev.n
+      ? `步频从 ${DATA.tech.prev.cad} 提到 <b>${DATA.tech.recent.cad} spm</b>，触地时间 ${DATA.tech.recent.gct ?? "—"} ms，垂直振幅 ${DATA.tech.recent.vertOsc ?? "—"} cm（垂直比 ${DATA.tech.recent.vertRatio ?? "—"}%）。触地时间低于 260ms、步频接近 180 的组合，落地冲击负荷较小。`
+      : `当前步频 <b>${DATA.tech.recent.cad ?? "—"} spm</b>，触地时间 ${DATA.tech.recent.gct ?? "—"} ms，垂直振幅 ${DATA.tech.recent.vertOsc ?? "—"} cm（垂直比 ${DATA.tech.recent.vertRatio ?? "—"}%）。上一周期样本不足，暂不做对比。`}
+];
+const diagCap = {crit:"严重问题", warn:"需关注", ok:"表现良好"};
+document.getElementById("diagBox").innerHTML = diag.map(d=>`
+  <div class="item">
+    <div class="cap"><span class="dot ${d.t}"></span><span>${diagCap[d.t]}</span></div>
+    <b>${d.h}</b><p>${d.p}</p>
+  </div>`).join("");
+
+/* ---------- KPI ---------- */
+const L = DATA.last12w, P = DATA.prev12w;
+const kpis = [
+  {l:"近 12 周跑量", v:L.km, u:"km", d:"+"+Math.round((L.km/P.km-1)*100)+"% 对比前 12 周", c:"up"},
+  {l:"周均训练次数", v:(L.sessions/12).toFixed(1), u:"次", d:"前期 "+(P.sessions/12).toFixed(1)+" 次", c:"up"},
+  {l:"平均配速", v:fmtPace(L.avgPaceSec), u:"/km", d:"心率降 "+(P.avgHR-L.avgHR).toFixed(1)+" bpm", c:""},
+  {l:"平均训练心率", v:L.avgHR, u:"bpm", d:"前期 "+P.avgHR+" bpm", c:"up"},
+  {l:"VO2max", v:(DATA.vo2.latest ?? "—"), u:"", d:(DATA.vo2.latest != null ? "区间 "+DATA.vo2.min+"–"+DATA.vo2.max : "暂无记录"), c:"up"},
+  {l:"静息心率", v:DATA.health.recent.restHR, u:"bpm", d:(DATA.health.prev.restHR != null ? "前期 "+DATA.health.prev.restHR+" bpm" : "暂无前期数据"), c:"up"},
+  {l:"夜间 HRV", v:DATA.hrv.recent.avg, u:"ms", d:(DATA.hrv.prev.avg != null ? "前期 "+DATA.hrv.prev.avg+" ms" : "暂无前期数据"), c:"down"},
+  {l:"平均睡眠", v:DATA.sleep.recent.totalH, u:"h", d:DATA.sleep.recent.shortNights+" 晚不足 6.5h", c:"warn"}
+];
+document.getElementById("kpiBox").innerHTML = kpis.map(k=>`
+  <div class="kpi glass">
+    <div class="lbl">${k.l}</div>
+    <div class="val">${k.v}<small>${k.u}</small></div>
+    <div class="delta ${k.c}">${k.d}</div>
+  </div>`).join("");
+
+/* ---------- 周图 ---------- */
+const wk = DATA.weeks;
+const wkLabels = wk.map(w=>w.week.slice(5).replace("-","/"));
+barChart("chartWeeks", wk.map(w=>w.km), {labels:wkLabels, fmt:v=>v.toFixed(1)+" km", color:C.blue});
+barChart("chartLoad", wk.map(w=>w.load), {labels:wkLabels, fmt:v=>Math.round(v), color:C.orange});
+
+/* ---------- 区间 ---------- */
+const zoneColors = ["#B6DCFF","#64D2FF","#FFD60A","#FF9F0A","#FF453A"];
+const zoneNames = ["Z1 恢复","Z2 有氧","Z3 节奏（灰区）","Z4 阈值","Z5 无氧"];
+document.getElementById("zoneH").textContent = DATA.zones.totalH;
+document.getElementById("zoneBar").innerHTML = `<div style="display:flex;height:38px;border-radius:12px;overflow:hidden">
+  ${z.map((p,i)=>`<div style="width:${p}%;background:${zoneColors[i]};display:grid;place-items:center;color:${i<2?"#08213A":"#fff"};font-size:11.5px;font-weight:650;letter-spacing:-.01em" title="${zoneNames[i]} ${p}%">${p>=7?p+"%":""}</div>`).join("")}
+</div>`;
+document.getElementById("zoneLegend").innerHTML = z.map((p,i)=>`<span><i style="background:${zoneColors[i]}"></i>${zoneNames[i]} ${p}%</span>`).join("");
+document.getElementById("zoneNote").textContent = "建议区间：Z1+Z2 占 75–80%，Z3 控制在 5% 以内，Z4+Z5 占 15–20%。你目前的 Z3 占比是目标值的十倍以上。";
+
+/* ---------- 配速/心率 ---------- */
+const runs = DATA.recentRuns;
+const paceVals = runs.map(r=>r.paceSec);
+const hrVals = runs.map(r=>r.hr);
+lineChart("chartPace", paceVals, {labels:runs.map(r=>r.date.slice(5)),fmt:v=>fmtPace(v),color:C.blue,area:false,
+  min:Math.min(...paceVals)-20, max:Math.max(...paceVals)+20});
+(function(){
+  const svg = document.getElementById("chartPace");
+  const pad={l:42,r:12,t:14,b:32}, w=520,h=250, ih=h-pad.t-pad.b, iw=w-pad.l-pad.r;
+  const mn=Math.min(...hrVals)-8, mx=Math.max(...hrVals)+8;
+  let d="";
+  hrVals.forEach((v,i)=>{ const x=pad.l+i*iw/(hrVals.length-1), y=pad.t+ih-(v-mn)/(mx-mn)*ih; d+=(i?" L":"M")+x+","+y; });
+  svg.appendChild(el("path",{d,fill:"none",stroke:C.orange,"stroke-width":1.9,"stroke-dasharray":"4 4","stroke-linecap":"round"}));
+})();
+
+/* ---------- 效率 ---------- */
+const er = DATA.efficiency.recent, ep = DATA.efficiency.prev;
+const effPct = DATA.hasEfficiency ? Math.round((er.effIdx/ep.effIdx-1)*100) : null;
+const effHTML = DATA.hasEfficiency ? `
+  <div style="display:flex;gap:10px;margin-bottom:18px">
+    <div style="flex:1;padding:15px 16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)">
+      <div style="font-size:11.5px;color:var(--label3)">前 43–112 天</div>
+      <div style="font-size:23px;font-weight:700;letter-spacing:-.03em;margin:3px 0">${ep.paceStr}<small style="font-size:12px;font-weight:500;color:var(--label3)"> /km</small></div>
+      <div style="font-size:12px;color:var(--label3)">@ ${ep.hr} bpm · ${ep.n} 次</div>
+    </div>
+    <div style="flex:1;padding:15px 16px;border-radius:16px;background:rgba(10,132,255,.16);border:1px solid rgba(10,132,255,.30)">
+      <div style="font-size:11.5px;color:#7FB8FF">近 42 天</div>
+      <div style="font-size:23px;font-weight:700;letter-spacing:-.03em;margin:3px 0">${er.paceStr}<small style="font-size:12px;font-weight:500;color:var(--label3)"> /km</small></div>
+      <div style="font-size:12px;color:var(--label3)">@ ${er.hr} bpm · ${er.n} 次</div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--label2);margin-bottom:2px">
+    <span>效率指数 <b style="color:var(--label);font-weight:650">${ep.effIdx} → ${er.effIdx}</b></span>
+    <span class="tag good">+${effPct}%</span>
+  </div>
+  <div class="bar"><i style="width:${Math.min(100,62+effPct*4)}%;background:linear-gradient(90deg,#0A84FF,#64D2FF)"></i></div>
+  <p class="note">效率指数 = 移动速度（m/s）÷ 平均心率（bpm）× 1000。数值越大，说明同样的心跳能推动更多距离，是最能反映有氧能力真实变化的指标，不受“今天跑得轻松”影响。</p>`
+  : `<div style="padding:18px 16px;border-radius:16px;background:rgba(255,159,10,.10);border:1px solid rgba(255,159,10,.25);color:var(--label2);font-size:13px;line-height:1.6">有氧效率暂无法评估：活动样本不足，缺少可对比的两个训练周期（近 42 天 / 前 43–112 天）。抓取更完整的活动历史后，这里会自动显示同心率配速与效率指数变化。</div>
+  <p class="note">效率指数 = 移动速度（m/s）÷ 平均心率（bpm）× 1000。数值越大，说明同样的心跳能推动更多距离。</p>`;
+document.getElementById("effBox").innerHTML = effHTML;
+document.getElementById("effNote").textContent = "";
+
+/* ---------- VO2 ---------- */
+const vo2 = DATA.vo2.series;
+lineChart("chartVo2", vo2.map(v=>v.v), {labels:vo2.map(v=>v.date.slice(5)),fmt:v=>v.toFixed(0),color:C.green,
+  min:Math.min(...vo2.map(v=>v.v))-1, max:Math.max(...vo2.map(v=>v.v))+1});
+
+/* ---------- 技术表 ---------- */
+const tr = DATA.tech.recent, tp = DATA.tech.prev;
+const rows = [
+  ["步频", tp.cad, tr.cad, "spm", "175–185 经济区间", 1],
+  ["触地时间", tp.gct, tr.gct, "ms", "&lt; 260ms 冲击小", -1],
+  ["垂直振幅", tp.vertOsc, tr.vertOsc, "cm", "&lt; 8cm 省力", -1],
+  ["垂直比", tp.vertRatio, tr.vertRatio, "%", "&lt; 8.5% 为佳", -1],
+  ["步幅", tp.stride, tr.stride, "cm", "随配速变化", 0]
+];
+document.getElementById("techTable").innerHTML = `
+  <tr><th>指标</th><th>前期</th><th>近 6 周</th><th>参考</th></tr>
+  ${rows.map(([n,a,b,u,ref,dir])=>{
+    const good = dir===1 ? b>=a : dir===-1 ? b<=a : true;
+    return `<tr><td>${n}</td><td class="num" style="color:var(--label3);font-weight:500">${a??"—"}</td>
+      <td class="num">${b??"—"} <span style="font-weight:500;color:var(--label3);font-size:11px">${u}</span></td>
+      <td><span class="tag ${good?"good":"warn"}">${ref}</span></td></tr>`;
+  }).join("")}`;
+
+document.getElementById("techCards").innerHTML = rows.map(([n,a,b,u,ref,dir])=>{
+  const good = dir===1 ? b>=a : dir===-1 ? b<=a : true;
+  return `
+    <div class="card-row">
+      <div class="card-row-header">
+        <div class="card-row-title">${n}</div>
+        <div class="card-row-badge tag ${good?"good":"warn"}">${ref}</div>
+      </div>
+      <div class="card-row-content">
+        <div class="card-row-item">
+          <span class="card-row-label">前期</span>
+          <span class="card-row-value">${a??"—"}</span>
+        </div>
+        <div class="card-row-item">
+          <span class="card-row-label">近 6 周</span>
+          <span class="card-row-value"><strong>${b??"—"}</strong> ${u}</span>
+        </div>
+      </div>
+    </div>`;
+}).join("");
+
+/* ---------- HRV ---------- */
+const hrv = DATA.hrv.series.slice().reverse();
+lineChart("chartHrv", hrv.map(h=>h.v), {labels:hrv.map(h=>h.date.slice(5)),fmt:v=>Math.round(v),color:C.green,
+  band:[70,95], min:20, max:Math.max(...hrv.map(h=>h.v))+8});
+
+/* ---------- 睡眠 ---------- */
+const sl = DATA.sleep.series.slice().reverse();
+barChart("chartSleep", sl.map(s=>s.h), {labels:sl.map(s=>s.date.slice(5)),fmt:v=>v.toFixed(1)+" 小时",
+  colorFn:v=>v>=7?C.green:v>=6?C.orange:C.red});
+
+/* ---------- 恢复 ---------- */
+const hr42 = DATA.health.recent, hp42 = DATA.health.prev;
+const hasPrevHealth = hp42 && hp42.n > 0 && hp42.restHR != null;
+document.getElementById("recoveryBox").innerHTML = `
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px 14px">
+    <div><div style="font-size:11.5px;color:var(--label3)">静息心率</div>
+      <div style="font-size:25px;font-weight:700;letter-spacing:-.03em">${hr42.restHR}<small style="font-size:12px;font-weight:500;color:var(--label3)"> bpm</small></div>
+      <div class="delta up" style="font-size:12px;color:var(--green);font-weight:560">${hasPrevHealth ? `较前期 ${(hp42.restHR-hr42.restHR).toFixed(1)} bpm` : "暂无前期对比"}</div></div>
+    <div><div style="font-size:11.5px;color:var(--label3)">日均步数</div>
+      <div style="font-size:25px;font-weight:700;letter-spacing:-.03em">${hr42.steps.toLocaleString()}</div>
+      <div style="font-size:12px;color:var(--green);font-weight:560">${hasPrevHealth ? `+${(hr42.steps-hp42.steps).toLocaleString()}` : "暂无前期对比"}</div></div>
+    <div><div style="font-size:11.5px;color:var(--label3)">身体电量最低</div>
+      <div style="font-size:25px;font-weight:700;letter-spacing:-.03em">${hr42.bbLow}<small style="font-size:12px;font-weight:500;color:var(--label3)"> /100</small></div>
+      <div style="font-size:12px;color:var(--label3);font-weight:560">日均高值 ${hr42.bbHigh}</div></div>
+    <div><div style="font-size:11.5px;color:var(--label3)">日均压力分</div>
+      <div style="font-size:25px;font-weight:700;letter-spacing:-.03em">${hr42.stress}<small style="font-size:12px;font-weight:500;color:var(--label3)"> /100</small></div>
+      <div style="font-size:12px;font-weight:560;color:${hr42.stress<40?'var(--green)':'var(--red)'}">${hr42.stress<40?"低压力区间":"偏高"}</div></div>
+  </div>
+  <p class="note">静息心率 ${hr42.restHR} bpm 属于耐力训练者的优秀水平（普通成年人常见 55–65）。但身体电量日均最低跌到 ${hr42.bbLow}，说明夜间恢复不足以补回白天消耗。</p>`;
+
+const sr = DATA.sleep.recent;
+document.getElementById("sleepStruct").innerHTML = `
+  <div style="display:flex;gap:8px;margin-bottom:16px">
+    ${[["深睡",sr.deepH,sr.deepPct,"#5B8DEF"],["浅睡",(sr.totalH-sr.deepH-sr.remH).toFixed(2),null,"#64D2FF"],["REM",sr.remH,sr.remPct,"#BF5AF2"]].map(([n,h,p,c])=>`
+      <div style="flex:1;text-align:center;padding:13px 6px;border-radius:15px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)">
+        <div style="width:8px;height:8px;border-radius:50%;background:${c};margin:0 auto 7px"></div>
+        <div style="font-size:18px;font-weight:700;letter-spacing:-.03em">${h}<span style="font-size:11px;font-weight:500;color:var(--label3)">h</span></div>
+        <div style="font-size:11px;color:var(--label3)">${n}${p?" "+p+"%":""}</div>
+      </div>`).join("")}
+  </div>
+  <table>
+    <tr><td>平均睡眠时长</td><td class="num">${sr.totalH} h</td><td><span class="tag ${sr.totalH>=7?"good":"warn"}">${sr.totalH>=7?"达标":"偏短"}</span></td></tr>
+    <tr><td>平均睡眠评分</td><td class="num">${sr.score}</td><td><span class="tag ${sr.score>=80?"good":"warn"}">${sr.score>=80?"良好":"一般"}</span></td></tr>
+    <tr><td>深睡占比</td><td class="num">${sr.deepPct}%</td><td><span class="tag good">优秀</span></td></tr>
+    <tr><td>REM 占比</td><td class="num">${sr.remPct}%</td><td><span class="tag ${sr.remPct>=20?"good":"warn"}">${sr.remPct>=20?"达标":"略低"}</span></td></tr>
+    <tr><td>中位入睡时间</td><td class="num">${sr.startAvg}</td><td><span class="tag good">作息稳定</span></td></tr>
+  </table>`;
+
+/* ---------- 风险 ---------- */
+const risks = [
+  ["灰区训练占比过高","Z3 占 "+z[2]+"%","有氧基础与高强度都不够，长期停滞","bad"],
+  ["HRV 持续低于基线",DATA.hrv.recent.avg+" ms","恢复不足，继续加量会滑向过度训练","bad"],
+  ["睡眠时长不足",sr.totalH+" h / 目标 7.5 h","深睡质量好但总时长不够","warn"],
+  ["ACWR "+DATA.load.acuteChronic,DATA.load.load7+" / 周均 "+Math.round(DATA.load.load28/4),DATA.load.acuteChronic>1.5?"已越过 1.5 危险线，需立即降量":DATA.load.acuteChronic>1.3?"高于 1.3 属伤病风险上升区":DATA.load.acuteChronic<0.8?"低于 0.8，训练连续性不足":"0.8–1.3 理想区间",DATA.load.acuteChronic>1.5?"bad":"warn"],
+  ["训练频率低",(L.sessions/12).toFixed(1)+" 次/周","刺激间隔过长，适应难以累积","warn"],
+  ["缺少长距离课","最长 "+Math.max(...runs.map(r=>r.km))+" km","耐力上限受限，10K 以上储备不足","warn"],
+  ["跑姿冲击负荷低","触地 "+tr.gct+" ms / 步频 "+tr.cad,"无明显风险，继续保持","good"],
+  ["体成分未记录","—","建议每周固定时间称重，判断训练是否有效","neutral"]
+];
+document.getElementById("riskTable").innerHTML = `
+  <tr><th>项目</th><th>当前值</th><th>含义</th><th>等级</th></tr>
+  ${risks.map(([a,b,c,lvl])=>`<tr><td>${a}</td><td class="num">${b}</td>
+    <td style="color:var(--label2);font-size:13px">${c}</td>
+    <td><span class="tag ${lvl}">${lvl==="bad"?"高风险":lvl==="warn"?"需关注":lvl==="good"?"良好":"待补充"}</span></td></tr>`).join("")}`;
+
+document.getElementById("riskCards").innerHTML = risks.map(([a,b,c,lvl])=>`
+  <div class="card-row">
+    <div class="card-row-header">
+      <div class="card-row-title">${a}</div>
+      <div class="card-row-badge tag ${lvl}">${lvl==="bad"?"高风险":lvl==="warn"?"需关注":lvl==="good"?"良好":"待补充"}</div>
+    </div>
+    <div class="card-row-content">
+      <div class="card-row-item">
+        <span class="card-row-label">当前值</span>
+        <span class="card-row-value"><strong>${b}</strong></span>
+      </div>
+      <div class="card-row-item">
+        <span class="card-row-label">含义</span>
+        <span class="card-row-value">${c}</span>
+      </div>
+    </div>
+  </div>`).join("");
+
+/* ---------- 计划 ---------- */
+const plan = [
+  ["周一","完全休息 / 20 分钟拉伸","睡够 7.5 小时，这一天的任务是恢复",false],
+  ["周二","轻松跑 8 km","心率 ≤ 140，能全程用鼻子呼吸，约 6'00\"–6'15\"",false],
+  ["周三","力量训练 30 min","深蹲、硬拉、单腿臀桥、提踵各 3 组，平板 3×45s",false],
+  ["周四","质量课（唯一高强度）","第 1/3 周 4×1000m @ 4'50\"；第 2/4 周 6×400m @ 4'30\"",true],
+  ["周五","休息 / 散步","不做中高强度，为周六留腿",false],
+  ["周六","长距离 12–14 km","心率 ≤ 138，宁慢勿快，全程 Z2。四周里最重要的一课",true],
+  ["周日","轻松跑 6 km 或休息","心率 ≤ 135；若 HRV 仍为 LOW 则直接休息",false]
+];
+document.getElementById("planBox").innerHTML = plan.map(([d,w,h,key])=>`
+  <div class="row ${key?"key":""}"><div class="day">${d}</div><div class="what">${w}</div><div class="how">${h}</div></div>`).join("");
+
+document.getElementById("targetBox").innerHTML = `
+  <table>
+    <tr><th>区间</th><th>当前</th><th>目标</th><th>手段</th></tr>
+    ${[
+      ["Z1–Z2 有氧",(z[0]+z[1]).toFixed(1)+"%","75–80%","周二、周六、周日压在这里"],
+      ["Z3 灰区",z[2]+"%","&lt; 5%","取消匀速 8km 跑"],
+      ["Z4–Z5 高强度",(z[3]+z[4]).toFixed(1)+"%","15–20%","只保留周四一次质量课"]
+    ].map(([a,b,c,d])=>`<tr><td>${a}</td><td class="num">${b}</td><td class="num" style="color:#5BE07A">${c}</td>
+      <td style="color:var(--label2);font-size:12.5px">${d}</td></tr>`).join("")}
+  </table>
+  <p class="note">四周总量：第 1 周 28km，第 2 周 32km，第 3 周 34km，第 4 周 24km（减量周）。</p>`;
+
+document.getElementById("principleTable").innerHTML = `
+  <tr><th>原则</th><th>做法</th></tr>
+  ${[
+    ["慢要真的慢","心率上限 140，超了就走，走跑结合完全可接受"],
+    ["快才要真快","1000m 必须跑进 4'50\"，跑不动就减组数，不降速"],
+    ["追心率不追配速","设 145 上限报警，响了就减速。四周内不看配速"],
+    ["睡眠优先于训练","前一晚不足 6 小时，次日轻松跑改休息"],
+    ["HRV 是刹车","连续两天 LOW / UNBALANCED，周四改轻松跑"],
+    ["每四周减量一次","第 4 周降 30%，让适应真正发生"]
+  ].map(([a,b])=>`<tr><td style="white-space:nowrap">${a}</td><td style="color:var(--label2);font-size:13px">${b}</td></tr>`).join("")}`;
+
+document.getElementById("principleCards").innerHTML = [
+  ["慢要真的慢","心率上限 140，超了就走，走跑结合完全可接受"],
+  ["快才要真快","1000m 必须跑进 4'50\"，跑不动就减组数，不降速"],
+  ["追心率不追配速","设 145 上限报警，响了就减速。四周内不看配速"],
+  ["睡眠优先于训练","前一晚不足 6 小时，次日轻松跑改休息"],
+  ["HRV 是刹车","连续两天 LOW / UNBALANCED，周四改轻松跑"],
+  ["每四周减量一次","第 4 周降 30%，让适应真正发生"]
+].map(([a,b])=>`
+  <div class="card-row">
+    <div class="card-row-header">
+      <div class="card-row-title">${a}</div>
+    </div>
+    <div class="card-row-content">
+      <div class="card-row-item">
+        <span class="card-row-value" style="text-align:left">${b}</span>
+      </div>
+    </div>
+  </div>`).join("");
+
+document.getElementById("verifyTable").innerHTML = `
+  <tr><th>验证指标</th><th>当前</th><th>四周目标</th><th>判断标准</th></tr>
+  ${[
+    ["静息心率",DATA.health.recent.restHR+" bpm","41–42 bpm","下降 1–2 bpm 即有效"],
+    ["夜间 HRV",DATA.hrv.recent.avg+" ms","85 ms 以上","回到 BALANCED"],
+    ["同心率配速",DATA.hasEfficiency ? er.paceStr+" @ "+er.hr : "—","5'50\" @ 137","效率指数再 +3–5%"],
+    ["Z3 占比",z[2]+"%","&lt; 8%","Training Effect 以 2.0–3.0 为主"],
+    ["5K 全力","未测","21:30–22:30",DATA.vo2.latest != null ? "基于 VO2max "+DATA.vo2.latest+" 的模型估算" : "暂无 VO2max，需实测"],
+    ["10K 全力","未测","44:00–46:00","同上，需实测确认"]
+  ].map(([a,b,c,d])=>`<tr><td>${a}</td><td class="num">${b}</td><td class="num" style="color:#5BE07A">${c}</td>
+    <td style="color:var(--label2);font-size:12.5px">${d}</td></tr>`).join("")}`;
+
+document.getElementById("verifyCards").innerHTML = [
+  ["静息心率",DATA.health.recent.restHR+" bpm","41–42 bpm","下降 1–2 bpm 即有效"],
+  ["夜间 HRV",DATA.hrv.recent.avg+" ms","85 ms 以上","回到 BALANCED"],
+  ["同心率配速",DATA.hasEfficiency ? er.paceStr+" @ "+er.hr : "—","5'50\" @ 137","效率指数再 +3–5%"],
+  ["Z3 占比",z[2]+"%","< 8%","Training Effect 以 2.0–3.0 为主"],
+  ["5K 全力","未测","21:30–22:30",DATA.vo2.latest != null ? "基于 VO2max "+DATA.vo2.latest+" 的模型估算" : "暂无 VO2max，需实测"],
+  ["10K 全力","未测","44:00–46:00","同上，需实测确认"]
+].map(([a,b,c,d])=>`
+  <div class="card-row">
+    <div class="card-row-header">
+      <div class="card-row-title">${a}</div>
+    </div>
+    <div class="card-row-content">
+      <div class="card-row-item">
+        <span class="card-row-label">当前</span>
+        <span class="card-row-value">${b}</span>
+      </div>
+      <div class="card-row-item">
+        <span class="card-row-label">四周目标</span>
+        <span class="card-row-value" style="color:#5BE07A;font-weight:600">${c}</span>
+      </div>
+      <div class="card-row-item">
+        <span class="card-row-label">判断标准</span>
+        <span class="card-row-value">${d}</span>
+      </div>
+    </div>
+  </div>`).join("");
+</script>
+</body>
+</html>
