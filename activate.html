@@ -73,7 +73,7 @@ document.getElementById("f").addEventListener("submit", async (e) => {
     });
     const d = await r.json();
     if (!d.ok) { msg.innerHTML = '<div class="err">' + (d.error || "开通失败，请联系卖家") + '</div>'; btn.disabled = false; btn.textContent = "立即开通"; return; }
-    const url = PAGES_BASE + "/t/" + d.tenant + "/";
+    const url = PAGES_BASE + "/" + d.tenant + "-index.html";
     msg.innerHTML = '<div class="ok"><b>✅ 开通成功！</b>正在为你生成第一份报告（约 3 分钟）…<div class="url-box"><input id="u" readonly value="' + url + '"><button type="button" class="copy" onclick="navigator.clipboard.writeText(document.getElementById(\'u\').value)">复制</button></div><div class="steps">① 先收藏这个网址（建议添加到手机主屏幕）<br>② 3 分钟后刷新页面即可看到报告<br>③ 每天 8 点自动更新，无需任何操作</div></div>';
     setTimeout(() => { location.href = url + "?fresh=1"; }, 4000);
   } catch (err) {
