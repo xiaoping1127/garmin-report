@@ -59,6 +59,9 @@ jobs:
             node scripts/add-access-gate.cjs --home ./garmin-data --password "$GATE_PASSWORD"
           fi
 
+      - name: Add .nojekyll
+        run: touch garmin-data/report/.nojekyll
+
       - name: Bundle tenant reports into artifact
         run: |
           if [ -d tenants ]; then
