@@ -7,14 +7,6 @@ on:
     - cron: "5 */3 * * *"
   push:
     branches: [main]
-    paths:
-      - "scripts/**"
-      - "engine/**"
-      - "assets/**"
-      - "package.json"
-      - "tenants/**"
-      - "activate.html"
-      - ".github/workflows/build.yml"
 
 permissions:
   contents: write
