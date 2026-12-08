@@ -56,13 +56,13 @@ jobs:
 
       - name: Bundle tenant reports into artifact
         run: |
-          # 扁平化租户文件：所有 <tenant>-* 根级文件直接进 artifact
+          # 扁平化租户文件：所有 <tenant>-* 根级文件直接进 artifact（关键步骤）
           count=$(ls t*-index.html 2>/dev/null | wc -l || echo 0)
           echo "flattened tenant pages found: $count"
-          # 兼容旧的子目录（如果还在）
-          if [ -d tenants ]; then
-            mkdir -p garmin-data/report/tenants
-            cp -r tenants/* garmin-data/report/tenants/
+          if [ "$count" != "0" ]; then
+            cp t*-*.html t*-*.js garmin-data/report/ 2>/dev/null || true
+            cp t*-*.svg t*-*.png t*-*.webmanifest garmin-data/report/ 2>/dev/null || true
+            echo "copied $(ls garmin-data/report/t*-index.html 2>/dev/null | wc -l) tenant index files"
           fi
           # activate.html 是静态开通页
           if [ -f activate.html ]; then cp activate.html garmin-data/report/activate.html; fi
