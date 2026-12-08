@@ -49,9 +49,13 @@ jobs:
       - name: Build report
         env:
           TZ: Asia/Shanghai
+          GATE_PASSWORD: ${{ secrets.REPORT_PASSWORD }}
         run: |
           set -euo pipefail
           node scripts/build_report.cjs --home ./garmin-data --no-tiles
+          if [ -n "${GATE_PASSWORD:-}" ]; then
+            node scripts/add-access-gate.cjs --home ./garmin-data --password "$GATE_PASSWORD"
+          fi
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
