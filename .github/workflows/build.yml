@@ -38,7 +38,19 @@ jobs:
           TZ: Asia/Shanghai
         run: |
           set -euo pipefail
-          node scripts/fetch.cjs --home ./garmin-data --key "$GARMIN_API_KEY" --days 60 --activity-days 365
+          # 佳明接口偶发 404/429/504 抖动：最多重试 4 次，间隔 60s
+          for i in 1 2 3 4; do
+            if node scripts/fetch.cjs --home ./garmin-data --key "$GARMIN_API_KEY" --days 60 --activity-days 365; then
+              echo "fetch ok (attempt $i)"
+              break
+            fi
+            if [ "$i" = "4" ]; then
+              echo "##[error]fetch failed after 4 attempts"
+              exit 1
+            fi
+            echo "attempt $i failed, retrying in 60s..."
+            sleep 60
+          done
 
       - name: Build report
         env:
