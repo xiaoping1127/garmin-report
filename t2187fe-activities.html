@@ -477,5 +477,102 @@ function goBack() {
         initFilters();
         applyFilters();
     </script>
+
+<script>
+(function(){
+  if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) return;
+  try {
+    var dismissed7 = localStorage.getItem("pwa_banner_dismiss7");
+    if (dismissed7 && Date.now() - Number(dismissed7) < 7 * 864e5) return;
+    if (localStorage.getItem("pwa_banner_never") === "1") return;
+    var visits = Number(localStorage.getItem("pwa_visits") || 0) + 1;
+    localStorage.setItem("pwa_visits", String(visits));
+    if (visits < 2) return;
+  } catch (e) { return; }
+
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  var css = document.createElement("style");
+  css.textContent = [
+    "#pwaBanner{position:fixed;left:12px;right:12px;bottom:14px;z-index:99990;transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.9,.3,1.2);",
+    "background:rgba(18,20,26,.92);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px 16px;",
+    "display:flex;align-items:center;gap:12px;box-shadow:0 16px 48px rgba(0,0,0,.5);font-family:-apple-system,'PingFang SC',sans-serif}",
+    "#pwaBanner.show{transform:translateY(0)}",
+    "#pwaBanner .pwa-ico{width:42px;height:42px;border-radius:12px;flex-shrink:0;background:linear-gradient(135deg,#30D158,#0A84FF);display:grid;place-items:center;font-size:22px}",
+    "#pwaBanner .pwa-txt{flex:1;min-width:0}#pwaBanner .pwa-txt b{display:block;font-size:13.5px;color:#F5F5F7}#pwaBanner .pwa-txt span{font-size:11.5px;color:#8E8E9A}",
+    "#pwaBanner .pwa-btn{flex-shrink:0;border:none;border-radius:100px;padding:9px 18px;font-size:13px;font-weight:700;background:linear-gradient(135deg,#30D158,#0A84FF);color:#04130a;cursor:pointer}",
+    "#pwaBanner .pwa-close{flex-shrink:0;border:none;background:none;color:#8E8E9A;font-size:17px;cursor:pointer;padding:4px}",
+    "#pwaIosGuide{position:fixed;inset:0;z-index:99991;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);display:none;place-items:center;padding:24px}",
+    "#pwaIosGuide.show{display:grid}",
+    "#pwaIosGuide .g-card{background:#12141a;border:1px solid rgba(255,255,255,.14);border-radius:20px;max-width:340px;width:100%;padding:24px;color:#F5F5F7;font-family:-apple-system,'PingFang SC',sans-serif}",
+    "#pwaIosGuide h3{font-size:17px;margin-bottom:14px}",
+    "#pwaIosGuide .g-step{display:flex;gap:12px;margin-bottom:12px;font-size:13.5px;line-height:1.55;color:#C3C3CC}",
+    "#pwaIosGuide .g-n{flex-shrink:0;width:22px;height:22px;border-radius:50%;background:rgba(48,209,88,.18);color:#30D158;display:grid;place-items:center;font-weight:700;font-size:12px}",
+    "#pwaIosGuide .g-done{width:100%;margin-top:8px;border:none;border-radius:100px;padding:11px;font-size:14px;font-weight:700;background:rgba(255,255,255,.1);color:#F5F5F7;cursor:pointer}"
+  ].join("");
+  document.head.appendChild(css);
+
+  var banner = document.createElement("div");
+  banner.id = "pwaBanner";
+  banner.innerHTML =
+    '<div class="pwa-ico">⌚️</div>' +
+    '<div class="pwa-txt"><b>装到桌面，像 App 一样打开</b><span>全屏显示 · 离线可看 · 手表图标</span></div>' +
+    '<button class="pwa-btn" id="pwaInstall">安装</button>' +
+    '<button class="pwa-close" id="pwaClose" aria-label="关闭">✕</button>';
+
+  var guide = document.createElement("div");
+  guide.id = "pwaIosGuide";
+  guide.innerHTML =
+    '<div class="g-card"><h3>添加到主屏幕（iPhone）</h3>' +
+    '<div class="g-step"><div class="g-n">1</div><div>点浏览器<b>底部中间的「分享」按钮</b>（方框加箭头图标）</div></div>' +
+    '<div class="g-step"><div class="g-n">2</div><div>在菜单里找到并点<b>「添加到主屏幕」</b></div></div>' +
+    '<div class="g-step"><div class="g-n">3</div><div>点右上角<b>「添加」</b>完成，桌面就会出现手表图标</div></div>' +
+    '<button class="g-done" id="pwaGuideDone">我知道了</button></div>';
+
+  var shown = false;
+  function show() {
+    if (shown) return; shown = true;
+    document.body.appendChild(banner);
+    if (isIOS) document.body.appendChild(guide);
+    requestAnimationFrame(function(){ setTimeout(function(){ banner.classList.add("show"); }, 800); });
+    banner.querySelector("#pwaClose").addEventListener("click", function(){
+      banner.classList.remove("show");
+      try { localStorage.setItem("pwa_banner_dismiss7", String(Date.now())); } catch(e){}
+      setTimeout(function(){ banner.remove(); }, 500);
+    });
+    banner.querySelector("#pwaInstall").addEventListener("click", function(){
+      if (window.deferredPwaPrompt) {
+        window.deferredPwaPrompt.prompt();
+        banner.classList.remove("show");
+        setTimeout(function(){ banner.remove(); }, 500);
+      } else if (isIOS) {
+        guide.classList.add("show");
+      } else {
+        try { localStorage.setItem("pwa_banner_dismiss7", String(Date.now())); } catch(e){}
+        banner.classList.remove("show");
+        setTimeout(function(){ banner.remove(); }, 500);
+      }
+    });
+    guide.querySelector("#pwaGuideDone").addEventListener("click", function(){
+      guide.classList.remove("show");
+    });
+  }
+
+  // Android/Chrome: 捕获安装事件
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    window.deferredPwaPrompt = e;
+    show();
+  });
+  // iOS / 其他：第 2 次访问 1.2s 后直接展示
+  if (isIOS || !("onbeforeinstallprompt" in window)) {
+    if (document.readyState === "complete") setTimeout(show, 1200);
+    else window.addEventListener("load", function(){ setTimeout(show, 1200); });
+  }
+  window.addEventListener("appinstalled", function(){
+    try { localStorage.setItem("pwa_banner_never", "1"); } catch(e){}
+    var b = document.getElementById("pwaBanner"); if (b) b.remove();
+  });
+})();
+</script>
 </body>
 </html>
