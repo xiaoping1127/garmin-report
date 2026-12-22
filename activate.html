@@ -68,7 +68,8 @@ document.getElementById("f").addEventListener("submit", async (e) => {
   try {
     const r = await fetch(API_BASE + "/api/activate", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      // text/plain 避免触发 CORS 预检（函数 URL 不支持 OPTIONS）；服务端自行解析 JSON
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
       body: JSON.stringify({ code, order, key, password: pwd }),
     });
     const d = await r.json();
