@@ -33,6 +33,8 @@ jobs:
           node-version: 20
 
       - name: Fetch Garmin data
+        id: fetch
+        continue-on-error: true
         env:
           GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY }}
           TZ: Asia/Shanghai
@@ -45,7 +47,7 @@ jobs:
               break
             fi
             if [ "$i" = "4" ]; then
-              echo "##[error]fetch failed after 4 attempts"
+              echo "##[warning]fetch failed after 4 attempts (Garmin API likely down) — will deploy with existing tenant pages"
               exit 1
             fi
             echo "attempt $i failed, retrying in 60s..."
@@ -53,6 +55,7 @@ jobs:
           done
 
       - name: Build report
+        if: steps.fetch.outcome == 'success'
         env:
           TZ: Asia/Shanghai
           GATE_PASSWORD: ${{ secrets.REPORT_PASSWORD }}
@@ -66,7 +69,14 @@ jobs:
       - name: Add .nojekyll
         run: touch garmin-data/report/.nojekyll
 
-      - name: Bundle tenant reports into artifact
+      - name: Prepare output directory (runs even if fetch failed)
+        if: always()
+        run: |
+          mkdir -p garmin-data/report
+          touch garmin-data/report/.nojekyll
+
+      - name: Bundle tenant reports into artifact (runs even if fetch failed)
+        if: always()
         run: |
           # 扁平化租户文件：所有 <tenant>-* 根级文件直接进 artifact（关键步骤）
           count=$(ls t*-index.html 2>/dev/null | wc -l || echo 0)
@@ -76,7 +86,7 @@ jobs:
             cp t*-*.svg t*-*.png t*-*.webmanifest garmin-data/report/ 2>/dev/null || true
             echo "copied $(ls garmin-data/report/t*-index.html 2>/dev/null | wc -l) tenant index files"
           fi
-          # activate.html 是静态开通页
+          # activate.html 是静态开通页（重要：即使佳明接口挂了也要更新开通页）
           if [ -f activate.html ]; then cp activate.html garmin-data/report/activate.html; fi
 
       - name: Upload Pages artifact
