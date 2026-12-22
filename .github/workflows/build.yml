@@ -54,6 +54,12 @@ jobs:
             sleep 60
           done
 
+      - name: Prepare output directory
+        if: always()
+        run: |
+          mkdir -p garmin-data/report
+          touch garmin-data/report/.nojekyll
+
       - name: Build report
         if: steps.fetch.outcome == 'success'
         env:
@@ -65,15 +71,6 @@ jobs:
           if [ -n "${GATE_PASSWORD:-}" ]; then
             node scripts/add-access-gate.cjs --home ./garmin-data --password "$GATE_PASSWORD"
           fi
-
-      - name: Add .nojekyll
-        run: touch garmin-data/report/.nojekyll
-
-      - name: Prepare output directory (runs even if fetch failed)
-        if: always()
-        run: |
-          mkdir -p garmin-data/report
-          touch garmin-data/report/.nojekyll
 
       - name: Bundle tenant reports into artifact (runs even if fetch failed)
         if: always()
