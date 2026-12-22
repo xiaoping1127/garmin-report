@@ -75,8 +75,7 @@ document.getElementById("f").addEventListener("submit", async (e) => {
     const d = await r.json();
     if (!d.ok) { msg.innerHTML = '<div class="err">' + (d.error || "开通失败，请联系卖家") + '</div>'; btn.disabled = false; btn.textContent = "立即开通"; return; }
     const url = PAGES_BASE + "/" + d.tenant + "-index.html";
-    msg.innerHTML = '<div class="ok"><b>✅ 开通成功！</b>正在为你生成第一份报告（约 3 分钟）…<div class="url-box"><input id="u" readonly value="' + url + '"><button type="button" class="copy" onclick="navigator.clipboard.writeText(document.getElementById(\'u\').value)">复制</button></div><div class="steps">① 先收藏这个网址，建议添加到手机主屏幕：<br>　· iPhone：用<b>Safari</b>打开 → 分享 → 添加到主屏幕<br>　· 安卓：用 <b>Edge / 夸克</b>打开 → 底部会弹「安装」横幅（Chrome 国内装不了，别用它）<br>　· 华为/鸿蒙：用自带浏览器菜单里的「添加到桌面」<br>② 3 分钟后刷新页面即可看到报告<br>③ 每天 8 点自动更新，无需任何操作</div></div>';
-    setTimeout(() => { location.href = url + "?fresh=1"; }, 4000);
+    msg.innerHTML = '<div class="ok"><b>✅ 开通成功！</b>正在为你生成第一份报告（约 3 分钟）…<div class="url-box"><input id="u" readonly value="' + url + '"><button type="button" class="copy" onclick="navigator.clipboard.writeText(document.getElementById(\'u\').value);this.textContent=\'已复制\'">复制网址</button></div><div class="steps">① <b>先复制上面的网址并收藏</b>（发个微信给自己备份最稳妥）<br>② 3 分钟后打开该网址即可看到报告<br>③ 报告页会引导你添加到手机主屏幕：<br>　· iPhone：用 <b>Safari</b> 打开 → 分享 → 添加到主屏幕<br>　· 安卓：用 <b>Edge / 夸克</b>打开 → 底部会弹「安装」横幅<br>　· 华为/鸿蒙：自带浏览器菜单里的「添加到桌面」<br>④ 每天 8 点自动更新，无需任何操作<br><button type="button" id="goBtn" style="width:100%;margin-top:12px;border:none;border-radius:100px;padding:11px;font-size:14px;font-weight:700;background:rgba(255,255,255,.1);color:#F5F5F7" onclick="location.href=\'' + url + '?fresh=1\'">3 分钟后 → 点此进入我的报告</button></div></div>';
   } catch (err) {
     msg.innerHTML = '<div class="err">网络异常：' + err.message + '</div>';
     btn.disabled = false; btn.textContent = "立即开通";
